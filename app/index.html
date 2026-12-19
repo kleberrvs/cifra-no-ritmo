@@ -1357,7 +1357,7 @@ function guitarVoicing(name){const n=notesOf(name);if(!n)return null;const pcs=n
   if(fingers>4)return;const score=mn*1.2+(mx-mn)+first*1.4-snd.length*.6+fingers*.25+(barre?1:0);
   if(!best||score<best.score)best={v,score,barre,mn,mx}}
  return best}
-function guitarSVG(name){const g=guitarVoicing(name);if(!g)return '<p class="note">Não encontrei um desenho para este acorde.</p>';
+function guitarSVG(name,gg){const g=gg||guitarVoicing(name);if(!g)return '<p class="note">Não encontrei um desenho para este acorde.</p>';
  const v=g.v,base=g.mx<=4?1:g.mn,W=200,H=230,x0=30,dx=28,y0=40,dy=36;let o=`<svg viewBox="0 0 ${W} ${H}" width="200" height="230" role="img" aria-label="Acorde ${esc(name)} no violão">`;
  if(base===1)o+=`<rect x="${x0-2}" y="${y0-5}" width="${dx*5+4}" height="6" rx="2" fill="#1b2440"/>`;else o+=`<text x="${x0-10}" y="${y0+dy/2+5}" font-size="14" font-weight="700" fill="#5a6684" text-anchor="end">${base}ª</text>`;
  for(let i=0;i<=5;i++)o+=`<line x1="${x0}" y1="${y0+i*dy}" x2="${x0+5*dx}" y2="${y0+i*dy}" stroke="#c9d3e6" stroke-width="2"/>`;
@@ -1497,6 +1497,29 @@ function pacRender(){const own=pacOwned();const el=document.getElementById('pacs
  f.onchange=e=>pickFile(e.target.files[0]);
  const ip=$('upIntro');if(ip)ip.textContent='Envie a música inteira e o aplicativo cria uma cifra nova, já separada em partes: andamento, compassos e acordes. Você revisa e salva.';
 })();
+
+/* CAGED: outras formas do mesmo acorde */
+const CAGED={
+ '':{C:[1,[-99,0,-1,-3,-2,-3]],A:[1,[-99,0,2,2,2,0]],G:[0,[0,-1,-3,-3,-3,0]],E:[0,[0,2,2,1,0,0]],D:[2,[-99,-99,0,2,3,2]]},
+ 'm':{C:[1,[-99,0,-2,-3,-2,-99]],A:[1,[-99,0,2,2,1,0]],G:[0,[0,-2,-3,-3,0,0]],E:[0,[0,2,2,0,0,0]],D:[2,[-99,-99,0,2,3,1]]},
+ '7':{C:[1,[-99,0,-1,0,-2,-3]],A:[1,[-99,0,2,0,2,0]],G:[0,[0,-1,-3,-3,-3,-2]],E:[0,[0,2,0,1,0,0]],D:[2,[-99,-99,0,2,1,2]]},
+ 'm7':{A:[1,[-99,0,2,0,1,0]],E:[0,[0,2,0,0,0,0]],D:[2,[-99,-99,0,2,1,1]]},
+ '7M':{C:[1,[-99,0,-1,-3,-3,-3]],A:[1,[-99,0,2,1,2,0]],G:[0,[0,-1,-3,-3,-3,-1]],E:[0,[0,-99,1,1,0,-99]],D:[2,[-99,-99,0,2,2,2]]}};
+function cagedList(name){const n=notesOf(name);if(!n||n.bass!==n.root)return [];const q=chordQual(n);const T=CAGED[q];if(!T)return [];const out=[];
+ for(const k of ['C','A','G','E','D']){if(!T[k])continue;const [str,off]=T[k];let r=(n.root-TUN[str]%12+120)%12;
+  if(off.some(o=>o!==-99&&o+r<0))r+=12;const v=off.map(o=>o===-99?-1:o+r);
+  if(Math.max(...v)>15)continue;out.push({k,...vInfo(v)})}
+ out.sort((a,b)=>(a.mn||0)-(b.mn||0)||a.mx-b.mx);return out}
+let CHP_I=0,CHP_LAST='';
+const _chpOpen0=chpOpen;chpOpen=function(raw){const nm=tr(raw);if(nm!==CHP_LAST){CHP_I=0;CHP_LAST=nm}_chpOpen0(raw);
+ if(CHP_T!=='violao')return;const L=cagedList(nm);if(L.length<2)return;CHP_I=(CHP_I+L.length)%L.length;const g=L[CHP_I];
+ chp.querySelector('.chpd').innerHTML=guitarSVG(nm,g);
+ const base=g.mx<=4?'perto da cabeça do violão':`a partir da ${g.mn}ª casa`;
+ const nav=document.createElement('div');nav.className='cgnav';
+ nav.innerHTML=`<button class="cgb" data-d="-1" aria-label="Forma anterior">‹</button><div class="cgt"><b>Forma de ${g.k}</b><small>${base}</small><span>${L.map((x,i)=>`<i class="${i===CHP_I?'on':''}"></i>`).join('')}</span></div><button class="cgb" data-d="1" aria-label="Próxima forma">›</button>`;
+ chp.querySelector('.chpd').after(nav);
+ nav.querySelectorAll('.cgb').forEach(b=>b.onclick=e=>{e.stopPropagation();CHP_I+= +b.dataset.d;chpOpen(raw)})};
+(function(){const st=document.createElement('style');st.textContent='.cgnav{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:300px;gap:8px}.cgb{width:44px;height:44px;border-radius:50%;border:1px solid #dfe4ef;background:#f4f6fb;font-size:26px;line-height:1;color:var(--blue);cursor:pointer;font-family:inherit}.cgt{text-align:center;flex:1}.cgt b{display:block;font-size:15px;color:#121a33}.cgt small{display:block;color:#5a6480;font-size:12px;margin-top:2px}.cgt span{display:flex;gap:5px;justify-content:center;margin-top:6px}.cgt i{width:6px;height:6px;border-radius:50%;background:#cfd6e4}.cgt i.on{background:var(--blue)}';document.head.appendChild(st)})();
 show("home");render();show("home");["spIn","spNew"].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById("splash").classList.add("out");maybeTour()});
 }
 </script>
