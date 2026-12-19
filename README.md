@@ -13,6 +13,8 @@ Protótipo de teste: a detecção de compassos a partir do áudio ainda é simul
 2. Copie a versão nova do protótipo para `app/index.html`.
 3. Ajustes feitos só nesta cópia publicada (refazer a cada atualização):
    - Botões "Baixar grátis" e "Testar 7 dias grátis" da página de vendas apontam para `app/`.
+   - Sem capas de álbum: objeto COVD vazio e busca de capa no Spotify desligada.
+   - Script com todos os ajustes: site-publico-ajustes.py na pasta do projeto.
    - Botão de PDF do app baixa o arquivo direto quando não está dentro do Claude.
 4. Faça commit na branch `main`. O site atualiza sozinho em um ou dois minutos.
 
