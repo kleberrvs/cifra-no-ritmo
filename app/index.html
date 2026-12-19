@@ -1538,6 +1538,41 @@ const _chpOpen0=chpOpen;chpOpen=function(raw){const nm=tr(raw);if(nm!==CHP_LAST)
  chp.querySelector('.chpd').after(nav);
  nav.querySelectorAll('.cgb').forEach(b=>b.onclick=e=>{e.stopPropagation();CHP_I+= +b.dataset.d;chpOpen(raw)})};
 (function(){const st=document.createElement('style');st.textContent='.cgnav{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:300px;gap:8px}.cgb{width:44px;height:44px;border-radius:50%;border:1px solid #dfe4ef;background:#f4f6fb;font-size:26px;line-height:1;color:var(--blue);cursor:pointer;font-family:inherit}.cgt{text-align:center;flex:1}.cgt b{display:block;font-size:15px;color:#121a33}.cgt small{display:block;color:#5a6480;font-size:12px;margin-top:2px}.cgt span{display:flex;gap:5px;justify-content:center;margin-top:6px}.cgt i{width:6px;height:6px;border-radius:50%;background:#cfd6e4}.cgt i.on{background:var(--blue)}';document.head.appendChild(st)})();
+
+/* envio v2: carregamento unico e musica criada */
+(function(){const f=$('file');
+ const _show=show;show=function(v){_show.apply(this,arguments);document.body.classList.toggle('upv',v==='up')};
+ function loader(txt,cb){$('result').classList.add('hide');const st=$('steps');st.classList.remove('hide');
+  st.innerHTML=`<div class="up1"><div class="up1t"><b>${txt}</b><em id="up1p">0%</em></div><div class="up1b"><i id="up1i"></i></div><small>Andamento, compassos, partes e acordes da música inteira</small></div>`;
+  let p=0;const t=setInterval(()=>{p=Math.min(100,p+4+Math.random()*6);$('up1i').style.width=p+'%';$('up1p').textContent=Math.round(p)+'%';if(p>=100){clearInterval(t);setTimeout(()=>{st.classList.add('hide');cb()},250)}},70)}
+ function row(on){$('addSec').parentElement.style.display=on?'flex':'none'}
+ function created(i){const s=songs[i];const n=s.secs.length,m=s.secs.reduce((a,x)=>a+x.m.length,0);$('kpis').innerHTML='';row(false);
+  $('draft').innerHTML=`<div class="upok"><div class="cover">${ART(s)}</div><div><span class="tag">Música criada</span><b>${esc(s.t)}</b><small>${esc(s.a||'')}${s.a?' · ':''}${n} parte${n>1?'s':''} · ${m} compassos · Tom ${esc(s.key)} · ${s.bpm} bpm</small></div></div>
+   <p class="upmsg">Ela já está em <b>Músicas criadas</b>, na sua biblioteca.</p>
+   <div class="upbtns"><button class="lbtn" id="upOpen">Abrir cifra</button><button class="btn" id="upPl">Adicionar à playlist</button><button class="btn" id="upMore">Enviar outra</button></div>`;
+  $('result').classList.remove('hide');lists();
+  $('upOpen').onclick=()=>openSong(i);$('upPl').onclick=()=>{cur=i;addToPl()};$('upMore').onclick=reset;$('fname').textContent=s.t+' criada'}
+ function reset(){$('result').classList.add('hide');$('steps').classList.add('hide');$('fname').textContent='Arraste a música aqui ou toque para escolher'}
+ async function fromJson(file){$('fname').textContent=file.name;let o;try{o=JSON.parse(await file.text());impNorm(o)}catch(e){toast('Não consegui ler esse arquivo. Use o .json da pasta cifras-prontas.');reset();return}
+  loader('Criando a cifra',()=>{const s=impNorm(o);s.g='Minhas músicas';songs.push(s);try{localStorage.setItem(NEW_KEY,JSON.stringify(songs.filter(x=>x.mine)))}catch(e){}created(songs.length-1)})}
+ function fromAudio(file){if(!isPro()){paywall('up');return}if(PLAN.ups>=5){toast('Você já usou os 5 envios do mês');return}PLAN.ups++;savePlan();$('fname').textContent=file.name;
+  loader('Analisando a música',()=>{$('kpis').innerHTML='';row(true);$('addSec').textContent='Enviar o .json do motor';$('redo').textContent='Fechar';
+   $('draft').innerHTML=`<h2>Simulação <span class="tag">versão de teste</span></h2><p class="upmsg">Nesta versão o áudio ainda não é analisado, então nenhum acorde foi inventado para "${esc(file.name.replace(/\.[^.]+$/,''))}". Quando o motor estiver ligado ao app, a música inteira vira uma cifra nova, já separada em partes. Por enquanto, gere a cifra no motor do computador e envie aqui o arquivo .json.</p>`;$('result').classList.remove('hide')})}
+ $('redo').onclick=reset;
+ pickFile=function(file){f.value='';if(!file)return;if(/\.json$/i.test(file.name)||file.type==='application/json')fromJson(file);else fromAudio(file)};
+ /* Músicas criadas na biblioteca */
+ const h=document.createElement('div');h.innerHTML='<h3 id="mineH">Músicas criadas</h3><div class="list" id="libMine"></div>';const l2=$('lib2');l2.parentElement.insertBefore(h,l2.previousElementSibling);
+ const _lists=lists;lists=function(){_lists();const M=songs.map((s,i)=>[s,i]).filter(x=>x[0].mine);$('mineH').style.display=$('libMine').style.display=M.length?'':'none';$('libMine').innerHTML=M.map(([s,i])=>songRow(s,i)).join('');bindSongs($('libMine'))};lists();
+ const st=document.createElement('style');st.textContent=`body.upv footer{display:none!important}
+#addSec{color:#fff!important}
+.up1{background:#fff;border-radius:16px;padding:16px;box-shadow:0 4px 14px #1d2b5512}
+.up1t{display:flex;justify-content:space-between;align-items:center}.up1t b{font-size:16px}.up1t em{font-style:normal;font-weight:800;color:var(--blue)}
+.up1b{height:10px;border-radius:99px;background:#e6eaf3;margin:12px 0 8px;overflow:hidden}.up1b i{display:block;height:100%;width:0;background:var(--blue);border-radius:99px;transition:width .07s linear}
+.up1 small{color:#5a6480;font-size:13px}
+.upok{display:flex;gap:14px;align-items:center;background:#fff;border-radius:16px;padding:14px;box-shadow:0 4px 14px #1d2b5512}
+.upok .cover{width:72px;height:72px;border-radius:12px;overflow:hidden;flex:none}.upok b{display:block;font-size:18px;margin-top:6px}.upok small{display:block;color:#5a6480;font-size:13px;margin-top:3px}
+.upmsg{margin:12px 0 0;color:#5a6480;line-height:1.45}
+.upbtns{display:flex;flex-direction:column;gap:10px;margin-top:14px}.upbtns .btn{width:100%;justify-content:center}`;document.head.appendChild(st)})();
 show("home");render();show("home");["spIn","spNew"].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById("splash").classList.add("out");maybeTour()});
 }
 </script>
