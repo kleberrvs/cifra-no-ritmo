@@ -497,6 +497,23 @@ body,main,.main,#app,section.pad,section[id^="v"]{background:#f1f4fa}
 .kgl.ph{color:#a9b2c8;font-weight:500}
 #kar .kcount{background:#f1f4fae8;color:var(--blue)}
 #kar .knote{color:#7a86a6}
+</style><style id="q4">
+@media (max-width:760px){
+#sheet .row{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#sheet .bar{padding:8px 5px 6px;min-height:84px;gap:4px}
+#sheet .ch{flex-direction:column;gap:5px}
+#sheet .ch b{font-size:clamp(13px,3.9vw,17px);letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#sheet .ch.split{gap:5px}
+#sheet .ch.split b{font-size:clamp(12px,3.5vw,15px)}
+#sheet .ch.split div+div{border-left:0;padding-left:0;border-top:1px dashed #cfd5e1;padding-top:4px}
+#sheet .dots{gap:3px}#sheet .dots i{width:7px;height:7px}
+#sheet .sig{transform:scale(.8);transform-origin:left top}
+#sheet .ly{font-size:11px;line-height:1.2}
+#sheet .bar:has(.sig){padding-left:22px}
+#sheet .ly{min-height:14px}
+#sheet .ly[data-ph="letra"]:empty:not(:focus)::before{content:""}
+#sheet .ly[data-ph$="..."]:empty::before{font-size:11px}
+}
 </style></head>
 <body>
 <div id="kar" class="hide" role="dialog" aria-label="Tela cheia">
@@ -805,7 +822,7 @@ function render(){const s=songs[cur];
  $('hMeta').textContent=[s.g,`Compasso ${sigOf(s)}`].filter(Boolean).join(' · ');
  $('tom').textContent='Tom '+tr(s.key);
  $('bpm').value=s.bpm;$('bpmV').textContent=s.bpm+' bpm';$('bpmT').textContent=s.bpm+' bpm';
- $('sNote').textContent=s.draft?'Só os acordes e os tempos, sem letra. Para ouvir a música original, use o botão do Spotify.':s.hino?'Hino de domínio público. Acordes e tempos são um rascunho para conferir de ouvido. Nos compassos 6/8 e 9/8 cada bolinha é uma colcheia.':s.real?'A duração de cada acorde em compassos é uma estimativa minha, para conferir de ouvido. A letra não vem pronta por direitos autorais: toque embaixo de cada acorde para escrever.':'Música e letra de exemplo, criadas para o protótipo. Toque na letra para editar.';
+ $('sNote').textContent=s.draft?'Só os acordes e os tempos, sem letra. Para ouvir a música original, use o botão do Spotify.':s.hino?'Hino de domínio público. Acordes e tempos são um rascunho para conferir de ouvido. Nos compassos 6/8 e 9/8 cada bolinha é uma colcheia.':s.real?'Acordes, tom e andamento para conferir de ouvido.':'Música e letra de exemplo, criadas para o protótipo. Toque na letra para editar.';
  $('sheet').innerHTML=s.secs.map((sec,si)=>{const B=sec.sig[0];let rows=[];for(let r=0;r<sec.m.length;r+=4)rows.push(sec.m.slice(r,r+4).map((m,k)=>[m,r+k]));
   const noLy=!sec.l&&!sec.gd&&!sec.m.some((_,mi)=>lyOf(si,mi));return `<div class="sec"><h2>${esc(sec.n)}${sec.rep?`<span class="tag">tocar ${sec.rep}x</span>`:''}${sec.l?`<span class="tag in">${esc(sec.l)}</span>`:''}</h2>${noLy&&s.hino?'<p class="lynote">Letra ainda não incluída. Toque em "letra", embaixo de cada acorde, para escrever.</p>':''}${noLy&&!s.hino?'<p class="lynote">A letra não vem pronta por direitos autorais. Toque em "letra", embaixo de cada acorde, para escrever.</p>':''}${rows.map((row,ri)=>`<div class="row">${row.map(([m,mi],k)=>{const parts=norm(m,B);return `<div class="bar ${ri===0&&k===0?'first':''} ${sec.rep&&ri===rows.length-1&&k===row.length-1?'repend':''}" id="b${si}_${mi}">${sec.v&&sec.v[0]===mi?`<span class="vz">voz: tempo ${sec.v[1]}</span>`:''}${ri===0&&k===0?`<span class="sig"><span>${sec.sig[0]}</span><span>${sec.sig[1]}</span></span>`:''}<div class="ch${parts.length>1?' split':''}">${parts.map(([c,n],pi)=>`<div><b data-raw="${esc(c)}">${esc(tr(c))}</b><span class="dots">${Array.from({length:n},(_,d)=>`<i class="${pi===0&&d===0?'d1':''}"></i>`).join('')}</span></div>`).join('')}</div>${sec.l?'':`<div class="ly" contenteditable="plaintext-only" spellcheck="false" data-k="${si}_${mi}" data-ph="${sec.gd&&sec.v&&sec.v[0]===mi?esc(sec.gd):'letra'}">${esc(lyOf(si,mi))}</div>`}</div>`}).join('')}</div>`).join('')}</div>`}).join('');
  $('sheet').querySelectorAll('.ly').forEach(e=>e.oninput=()=>{const [si,mi]=e.dataset.k.split('_');LY[lyKey(si,mi)]=e.textContent;try{localStorage.setItem('cc-ly',JSON.stringify(LY))}catch(x){}});
@@ -870,7 +887,7 @@ $('back').onclick=()=>{if(view==='cifra'&&queue&&curPl)openPl(curPl);else show(v
 const AULAS=[
 {t:'O que é a cifra no ritmo',d:'2 min',s:0,txt:'Cada quadrado é um compasso. O acorde fica em cima, as bolinhas embaixo mostram quantos tempos ele dura, e a letra vem logo abaixo. A bolinha azul é o tempo 1, onde o compasso começa.',ex:'Abra Ele Continua Sendo Bom e encontre a INTRO. Conte quantos compassos ela tem.'},
 {t:'Contando os tempos',d:'3 min',s:0,txt:'O número 4 sobre 4 no começo da linha quer dizer quatro tempos por compasso. Conte em voz alta 1, 2, 3, 4 e troque de acorde sempre no 1. Quando um compasso tem dois acordes, cada um dura dois tempos.',ex:'Toque a ESTROFE 1 contando 1, 2, 3, 4 em voz alta, sem parar.'},
-{t:'Intro, estrofe e refrão',d:'3 min',s:1,txt:'A música é dividida em partes. A etiqueta amarela dentro do compasso mostra em que tempo a voz entra. A etiqueta "tocar 2x" avisa quando a parte repete.',ex:'Em Abide with Me, ache onde a voz entra.'},
+{t:'Intro, estrofe e refrão',d:'3 min',s:1,txt:'A música é dividida em partes. A etiqueta amarela dentro do compasso mostra em que tempo a voz entra. A etiqueta "tocar 2x" avisa quando a parte repete.',ex:'Em Abide with Me, ache onde a voz entra no REFRÃO.'},
 {t:'Usando o metrônomo',d:'2 min',s:1,txt:'Ligue o metrônomo para ouvir os tempos. Comece mais devagar com o botão menos do BPM e vá subindo até o andamento original da música.',ex:'Ligue o metrônomo, baixe 10 BPM e toque a música inteira.'},
 {t:'Trocando o tom',d:'2 min',s:2,txt:'Os botões mais e menos do Tom mudam todos os acordes de uma vez. Use para deixar a música na voz de quem vai cantar. O PDF já sai no tom escolhido.',ex:'Abra Amazing Grace, suba 2 tons e baixe o PDF.'},
 {t:'Tocando com a banda',d:'4 min',s:2,txt:'Antes do ensaio, todos abrem a mesma cifra. Combinem o andamento pelo BPM, quem conta a entrada e quantas vezes cada parte repete. Monte uma playlist com o repertório do culto.',ex:'Crie uma playlist com as três músicas na ordem do culto.'}];

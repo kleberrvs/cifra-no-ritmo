@@ -15,3 +15,4 @@ Protótipo de teste: a detecção de compassos a partir do áudio ainda é simul
    - Botões "Baixar grátis" e "Testar 7 dias grátis" da página de vendas apontam para `app/`.
    - Botão de PDF do app baixa o arquivo direto quando não está dentro do Claude.
 4. Faça commit na branch `main`. O site atualiza sozinho em um ou dois minutos.
+
