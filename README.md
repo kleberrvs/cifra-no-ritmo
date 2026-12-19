@@ -17,4 +17,4 @@ Protótipo de teste: a detecção de compassos a partir do áudio ainda é simul
 4. Faça commit na branch `main`. O site atualiza sozinho em um ou dois minutos.
 
 
-Desde 19/12/2026, a pedido do Kleber, o app publicado é igual ao do Claude, com todas as músicas. Só o botão de PDF é ajustado.
+Desde 19/12/2026, a pedido do Kleber, o app publicado é igual ao do Claude, com todas as músicas. Ajustes: botão de PDF baixa direto, e no computador (mouse) a página usa zoom de 86%, igual ao painel do Claude.
