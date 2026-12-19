@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cifra no Ritmo</title>
+<meta name="claude:search" content="Página de vendas do aplicativo Cifra no Ritmo, um app de celular de cifras organizadas por compasso, com partes, tempos marcados, som, metrônomo e troca de tom. Mostra uma cifra de exemplo que toca, as funções do app e mascotes em 3D formando uma banda. Visual em azul royal, alternando seções escuras e claras. Também é uma landing page de app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0B1026; --navy2:#121A3D; --royal:#2F6BFF; --royal2:#1E4FD8; --sky:#9EC0FF;
+  --pale:#EAF1FF; --pale2:#C9DAFF; --ink:#0F1A3A; --muted:#4A5677; --orange:#E2702B; --white:#fff;
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:68px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--navy);color:var(--ink);font:16px/1.55 Inter,"Segoe UI",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+h1,h2,h3{margin:0;line-height:1.08;letter-spacing:-.02em;font-weight:800}
+h1{font-size:clamp(34px,9vw,52px)}
+h2{font-size:clamp(29px,7.5vw,44px)}
+h3{font-size:19px;letter-spacing:-.01em}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+section{padding:64px 0;position:relative}
+.dark{background:var(--navy);color:#fff}
+.dark2{background:var(--navy2);color:#fff}
+.light{background:var(--pale);color:var(--ink)}
+.white{background:#fff;color:var(--ink)}
+.lead{font-size:17px;margin-top:14px;max-width:34em}
+.dark .lead,.dark2 .lead{color:#C7D3F2}
+.light .lead,.white .lead{color:var(--muted)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:6px 12px;border-radius:99px;margin-bottom:14px}
+.dark .tag,.dark2 .tag{background:rgba(158,192,255,.14);color:var(--sky)}
+.light .tag{background:#fff;color:var(--royal2)}
+.white .tag{background:var(--pale);color:var(--royal2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:14px;font-weight:700;font-size:16px;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.btn.main{background:var(--royal);color:#fff;font-weight:800;box-shadow:0 8px 26px rgba(47,107,255,.55)}
+.btn.main:active{background:var(--royal2)}
+.btn.ghost{background:transparent;color:#fff;border:2px solid rgba(158,192,255,.5)}
+.btn.full{width:100%}
+
+/* espaços para preencher */
+.fill{border:2px dashed var(--orange);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--orange);background:rgba(226,112,43,.07);font-weight:600}
+.fill b{display:block;font-size:12px;font-weight:700;text-transform:none;opacity:.85;margin-bottom:2px}
+.fill.inline{display:inline-block;padding:2px 10px;border-radius:8px;font-size:inherit}
+
+/* topo */
+header{position:sticky;top:0;z-index:20;background:rgba(11,16,38,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(158,192,255,.12)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.brand .sym{width:30px;height:30px;flex:none}.bt{font-weight:800;font-size:21px;letter-spacing:-.03em;color:#fff;line-height:1}.bt span{color:#7FA6FF}
+header .btn{min-height:44px;padding:0 16px;font-size:15px;border-radius:12px}
+
+/* hero */
+.hero{padding:26px 0 36px;overflow:hidden;background:
+  radial-gradient(120% 60% at 50% 100%,rgba(47,107,255,.55),rgba(47,107,255,0) 70%),var(--navy)}
+.hero .txt{text-align:center}
+.hero h1 span{color:var(--sky)}
+.hero .lead{margin:14px auto 0;max-width:30em}
+.hero .ctas{display:grid;gap:10px;margin:22px auto 0;max-width:380px}
+.band{position:relative;margin:6px auto 0;max-width:560px;aspect-ratio:1/0.7}
+.hero-vid{margin:20px auto 0;max-width:560px;text-align:left;box-shadow:0 20px 50px rgba(0,0,0,.5),0 0 0 1px rgba(158,192,255,.2)}
+.hero-vid .vid{aspect-ratio:4/3}
+.hero-vid .band{position:absolute;left:6%;right:6%;bottom:0;margin:0;max-width:none}
+.vtitle{position:absolute;left:12px;top:10px;z-index:4;font-weight:800;font-size:15px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.hero-vid .bigplay{z-index:5}
+.hero-vid .ex2{z-index:5}
+.band img{position:absolute;bottom:2%;height:auto}
+.band .cap{left:-2%;width:37%;z-index:2}
+.band .ove{right:-4%;width:39%;z-index:2}
+.band .sab{left:50%;transform:translateX(-50%);width:50%;z-index:3;bottom:1%}
+
+.hero .strip{background:var(--royal);color:#fff;font-weight:700;font-size:15px;text-align:center;padding:14px 20px;position:relative;z-index:3}
+
+/* seções com mascote */
+.split{display:grid;gap:28px;align-items:center}
+.mascot{width:min(72%,300px);margin:0 auto}
+.bubble{position:absolute;top:0;left:0;z-index:2;display:inline-block;max-width:58%;text-align:left;background:#fff;color:var(--ink);font-weight:700;font-size:15px;padding:12px 16px;border-radius:16px;box-shadow:0 8px 20px rgba(15,26,58,.15);margin:0 auto 10px}
+.bubble::after{content:"";position:absolute;left:78%;bottom:-8px;width:16px;height:16px;background:#fff;transform:translateX(-50%) rotate(45deg);border-radius:3px}
+.mwrap{text-align:center;position:relative;padding-top:62px}
+.mascot.flat{mix-blend-mode:multiply;filter:none;width:min(58%,250px)}
+
+/* celular com a cifra */
+.phone{position:relative;background:#0B0F1E;border-radius:52px;padding:11px;max-width:350px;margin:22px auto 0;box-shadow:0 0 0 2px #3A4260,0 0 0 4px #161B2E,0 40px 70px rgba(15,26,58,.35)}
+.phone::before{content:"";position:absolute;left:-6px;top:118px;width:4px;height:58px;border-radius:3px 0 0 3px;background:#2A3150;box-shadow:0 74px 0 #2A3150}
+.phone::after{content:"";position:absolute;right:-6px;top:150px;width:4px;height:84px;border-radius:0 3px 3px 0;background:#2A3150}
+.island{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:104px;height:30px;border-radius:20px;background:#000;z-index:2}
+.status{display:flex;justify-content:space-between;align-items:center;padding:16px 26px 6px;font-size:14px;font-weight:700;color:var(--ink);height:50px}
+.status .ic{display:flex;gap:5px;align-items:center}
+.status .bat{width:24px;height:12px;border:1.5px solid var(--ink);border-radius:4px;padding:1.5px;position:relative}
+.status .bat::before{content:"";display:block;height:100%;width:75%;background:var(--ink);border-radius:1.5px}
+.phone.shot .scr img{display:block;width:100%;height:auto}
+.phone.shot .home{display:none}
+.phone.shot .scr{position:relative}
+.phone.dk .scr{background:#0b1026}
+.phone.dk .status{color:#fff}.phone.dk .status .bat{border-color:#fff}.phone.dk .status .bat::before{background:#fff}
+.phone.dk .home{background:#fff}
+.home{width:120px;height:5px;border-radius:3px;background:#0F1A3A;margin:8px auto 8px}
+.scr{border-radius:42px;overflow:hidden;background:#fff}
+.sh{padding:14px 14px 10px;border-bottom:1px solid #E3EAFB}
+.sh .t{font-weight:800;font-size:17px}
+.sh .m{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:13px;font-weight:700;padding:4px 9px;border-radius:8px;background:var(--pale);color:var(--royal2)}
+.sheet{padding:10px 12px 6px}
+.part{font-size:12px;font-weight:800;color:var(--royal2);letter-spacing:.04em;margin:10px 2px 6px;display:flex;align-items:center;gap:8px}
+.part i{font-style:normal;font-weight:700;font-size:12px;letter-spacing:0;color:var(--orange);background:rgba(226,112,43,.1);padding:2px 8px;border-radius:99px}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.bar{border:1.5px solid #D5E1FB;border-radius:10px;padding:6px 4px 7px;display:flex;gap:2px;background:#F7FAFF}
+.seg{flex:1;text-align:center}
+.seg + .seg{border-left:1.5px dashed #C9DAFF}
+.ch{font-weight:800;font-size:16px;color:var(--ink);line-height:1.2}
+.dots{display:flex;justify-content:center;gap:4px;margin-top:5px}
+.dot{width:7px;height:7px;border-radius:50%;background:#C9DAFF}
+.dot.on{background:var(--royal);box-shadow:0 0 0 3px rgba(47,107,255,.25)}
+.bar.now{border-color:var(--royal);background:#EEF3FF}
+.ctrl{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 12px 12px;border-top:1px solid #E3EAFB;background:#fff}
+.ctrl .grp{display:flex;align-items:center;gap:4px}
+.ctrl .lbl{font-size:12px;font-weight:700;color:var(--muted);text-align:center;min-width:44px;line-height:1.15}
+.ctrl .lbl b{display:block;font-size:15px;color:var(--ink)}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:var(--pale);color:var(--royal2);font:800 20px/1 Inter,sans-serif;cursor:pointer;display:grid;place-items:center}
+.ib.sm{width:34px;height:44px;font-size:18px}
+.ib.play{background:var(--royal);color:#fff;width:52px;height:52px;border-radius:50%}
+.ib.met.off{opacity:.45}
+.ib svg{width:22px;height:22px}
+.hint{font-size:13px;text-align:center;margin-top:14px;color:var(--muted)}
+
+/* funções */
+.feats{display:grid;gap:12px;margin-top:28px}
+.feat{border-radius:18px;padding:18px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:start}
+.dark .feat,.dark2 .feat{background:rgba(158,192,255,.08);border:1px solid rgba(158,192,255,.16)}
+.light .feat,.white .feat{background:#fff;border:1px solid #D5E1FB}
+.ico{width:48px;height:48px;border-radius:14px;background:var(--royal);display:grid;place-items:center;color:#fff}
+.ico svg{width:24px;height:24px}
+.feat p{font-size:15px;margin-top:4px}
+.dark .feat p,.dark2 .feat p{color:#C7D3F2}
+.light .feat p,.white .feat p{color:var(--muted)}
+
+/* enviar */
+.tag.soon{background:rgba(226,112,43,.16)!important;color:#FFB37E!important}
+.flow{display:grid;gap:10px;margin-top:24px}
+.flow div{display:flex;gap:14px;align-items:center;background:rgba(158,192,255,.08);border:1px solid rgba(158,192,255,.16);border-radius:16px;padding:14px 16px;font-weight:600}
+.flow b{flex:none;width:36px;height:36px;border-radius:50%;background:var(--royal);color:#fff;display:grid;place-items:center}
+.small{font-size:13px;color:#9FB0D8;margin-top:14px}
+/* aulas */
+.player{margin-top:24px;border-radius:18px;overflow:hidden;background:#0B1026;box-shadow:0 18px 40px rgba(15,26,58,.25)}
+.vid{position:relative;aspect-ratio:16/9;background:radial-gradient(120% 120% at 20% 0%,#2F6BFF 0%,#1A3590 55%,#0B1026 100%);overflow:hidden}
+.vid img{position:absolute;right:4%;bottom:-6%;height:112%;width:auto}
+.board{position:absolute;left:4%;top:10%;width:37%;background:#fff;border-radius:12px;padding:10px 12px;color:var(--ink);box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.board span{font-size:11px;font-weight:700;color:var(--royal2)}
+.board b{display:block;font-size:13px;line-height:1.2;margin-top:2px}
+.mini{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-top:8px}
+.mini i{font-style:normal;font-weight:800;font-size:12px;text-align:center;border:1.5px solid #D5E1FB;border-radius:6px;padding:3px 0;background:#F7FAFF}
+.ex2{position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:700;color:#FFB37E;background:rgba(11,16,38,.7);border:1.5px dashed #E2702B;border-radius:99px;padding:2px 8px}
+.bigplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:var(--royal);display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.bigplay svg{width:28px;height:28px;margin-left:3px}
+.vbar{display:flex;align-items:center;gap:10px;padding:10px 14px;color:#fff}
+.vbar svg{width:20px;height:20px;flex:none;opacity:.9}
+.vt{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.prog{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden}
+.prog .vfill{height:100%;width:0;background:var(--royal);border-radius:3px;transition:width .25s linear}
+.lessons{display:grid;gap:10px;margin-top:24px}
+.les{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;background:var(--pale);border-radius:16px;padding:12px 14px}
+.les .th{width:56px;height:56px;border-radius:14px;background:var(--royal);display:grid;place-items:center;color:#fff;position:relative}
+.les .th svg{width:22px;height:22px}
+.les .th b{position:absolute;top:-6px;left:-6px;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--royal2);font-size:12px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(15,26,58,.2)}
+.les h3{font-size:16px}
+.les p{font-size:14px;color:var(--muted);margin-top:2px}
+/* passos */
+.steps{display:grid;gap:10px;margin-top:26px;counter-reset:s}
+.step{display:flex;gap:14px;align-items:center;background:#fff;border-radius:16px;padding:14px 16px;border:1px solid #D5E1FB;font-weight:600}
+.step::before{counter-increment:s;content:counter(s);flex:none;width:36px;height:36px;border-radius:50%;background:var(--pale);color:var(--royal2);font-weight:800;display:grid;place-items:center}
+
+/* planos */
+.plans{display:grid;gap:14px;margin-top:28px}
+.plan{border-radius:22px;padding:22px;background:rgba(158,192,255,.08);border:1px solid rgba(158,192,255,.18)}
+.plan.best{background:#fff;color:var(--ink);border:0;box-shadow:0 0 0 3px var(--royal)}
+.plan h3{font-size:21px}
+.plan .price{font-size:24px;font-weight:800;margin:10px 0 4px;letter-spacing:-.02em}
+.plan ul{list-style:none;padding:0;margin:16px 0 20px;display:grid;gap:9px;font-size:15px}
+.plan li{display:flex;gap:10px;align-items:flex-start}
+.plan li::before{content:"";flex:none;width:18px;height:18px;margin-top:2px;border-radius:50%;background:var(--royal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/12px no-repeat}
+.plan .price small{font-size:16px;font-weight:600;opacity:.7}
+.plan .note{font-size:13px;opacity:.75}
+.best .badge{display:inline-block;background:var(--orange);color:#fff;font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;margin-bottom:10px}
+
+/* depoimentos */
+.quotes{display:flex;gap:12px;margin:26px -20px 0;padding:4px 20px 8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.quotes::-webkit-scrollbar{display:none}
+.q{flex:0 0 84%;scroll-snap-align:center;background:var(--pale);border-radius:22px;padding:20px;position:relative;display:flex;flex-direction:column;gap:14px}
+.q .ex{align-self:flex-start;font-size:12px;font-weight:700;color:var(--orange);border:1.5px dashed var(--orange);border-radius:99px;padding:3px 10px;background:#fff}
+.q blockquote{margin:0;font-size:16px;line-height:1.5;color:var(--muted);font-style:italic}
+.q blockquote::before{content:"\201C";display:block;font:800 44px/0.6 Inter,sans-serif;color:var(--royal);margin:10px 0 8px;font-style:normal}
+.q .who{display:flex;align-items:center;gap:12px;margin-top:auto}
+.q .av{width:48px;height:48px;border-radius:50%;flex:none;border:2px dashed var(--royal);background:#fff;display:grid;place-items:center;color:var(--royal)}
+.q .av svg{width:24px;height:24px}
+.q .n{font-weight:800;font-size:15px}
+.q .r{font-size:13px;color:var(--muted)}
+
+/* perguntas */
+details{background:#fff;border:1px solid #D5E1FB;border-radius:16px;margin-top:10px}
+summary{cursor:pointer;list-style:none;padding:16px 48px 16px 18px;font-weight:700;position:relative;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--royal);font-weight:600}
+details[open] summary::after{content:"−"}
+details p{padding:0 18px 16px;color:var(--muted);font-size:15px}
+
+/* final */
+.final h2{font-size:clamp(32px,8.5vw,46px)}
+.final .lead{font-size:18px;color:#DCE6FF!important}
+.final{text-align:center;background:radial-gradient(90% 70% at 50% 0%,rgba(47,107,255,.45),rgba(47,107,255,0) 70%),var(--navy)}
+.duo{display:flex;justify-content:center;align-items:flex-end;gap:0;margin:34px auto 0;max-width:420px}section.final{padding-bottom:0!important}.duo img{width:33%;height:auto}
+.final .ctas{display:grid;gap:10px;max-width:380px;margin:26px auto 0}
+.wa{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:8px;text-decoration:none}
+.wa .b{width:58px;height:58px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.wa .b svg{width:32px;height:32px}
+.wa .f{background:#fff;color:#128C4A;font-size:14px;font-weight:800;padding:9px 14px;border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.25);}
+footer{padding-bottom:96px!important;background:#070B1C;color:#8C9AC0;font-size:14px;padding:34px 0 40px;text-align:center}
+footer .logo{height:40px;width:auto;margin:0 auto 12px}
+
+@media (max-width:819px){section{padding:44px 0}section:has(.split){padding-bottom:0}.split{gap:4px}.mascot{margin-bottom:-6px}.mascot.flat{margin-bottom:-6px}}
+@media (min-width:820px){
+  section{padding:96px 0}
+  .split{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px}
+  .split.rev > :first-child{order:2}
+  .hero{padding-top:56px}
+  .hero .ctas{grid-template-columns:1fr 1fr;max-width:460px}
+  .feats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plans{grid-template-columns:repeat(2,minmax(0,1fr))}.q{flex-basis:calc(33.33% - 8px)}.quotes{margin-inline:0;padding-inline:0}
+  .mascot{width:min(100%,340px)}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <!-- LOGO: símbolo da palheta (logo/final) + nome em texto -->
+    <a href="#inicio" aria-label="Cifra no Ritmo, início" style="text-decoration:none"><span class="brand"><svg class="sym" viewBox="20 20 160 162" aria-hidden="true"><path d="M100 178 C60 140 28 100 28 66 C28 36 60 24 100 24 C140 24 172 36 172 66 C172 100 140 140 100 178 Z" fill="#2F6BFF"/><polyline points="60,78 78,78 88,60 99,104 110,52 120,90 126,78 140,78" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="110" cy="52" r="9" fill="#E2702B"/></svg><span class="bt">Cifra <span>no Ritmo</span></span></span></a>
+    <a class="btn main" href="#planos">Quero o app</a>
+  </div>
+</header>
+
+<!-- 1. TOPO (escuro) com a banda -->
+<section class="hero dark" id="inicio">
+  <div class="wrap txt">
+    <h1>A cifra no <span>tempo certo.</span></h1>
+    <p class="lead">Acordes por compasso, com os tempos marcados. Veja em 1 minuto como funciona.</p>
+    <div class="player hero-vid">
+      <div class="vid">
+        <span class="vtitle">Como funciona o Cifra no Ritmo</span>
+        <div class="band" aria-label="A banda do Cifra no Ritmo: capivara no violão, sabiá no microfone e ovelha nas baquetas">
+          <img class="cap" src="capivara-violao.webp" alt="Capivara tocando violão">
+          <img class="ove" src="ovelha-baquetas.webp" alt="Ovelha com baquetas de bateria">
+          <img class="sab" src="sabia-frente.webp" alt="Sabiá cantando no microfone">
+        </div>
+        <span class="ex2">Vídeo de exemplo</span>
+        <button class="bigplay" aria-label="Tocar vídeo de exemplo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>
+      </div>
+      <div class="vbar">
+        <span class="vt vcur">0:00</span>
+        <div class="prog"><div class="vfill"></div></div>
+        <span class="vt" data-len="60">1:00</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </div>
+    </div>
+    <div class="ctas">
+      <a class="btn main" href="#planos">Quero o Cifra no Ritmo</a>
+      <a class="btn ghost" href="#exemplo">Ver o app por dentro</a>
+    </div>
+  </div>
+</section>
+
+<!-- 2. EXEMPLO (claro) com a ovelha -->
+<section class="light" id="exemplo">
+  <div class="wrap split">
+    <div>
+      <h2>Cada acorde com os seus tempos.</h2>
+      <p class="lead">Cada quadrinho é um compasso. As bolinhas mostram quantos tempos o acorde dura. Aperte o play e acompanhe no ritmo.</p>
+      <div class="phone shot"><div class="island"></div><div class="scr"><div class="status"><span>9:41</span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#0F1A3A"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><span class="bat"></span></span></div><img src="app-cifra.webp" alt="Tela da cifra no app: compassos com os acordes e as bolinhas de tempo" loading="lazy"><div class="home"></div></div></div>
+      <p class="hint">Tela do app com uma música de exemplo.</p>
+    </div>
+    <div class="mwrap">
+      <div class="bubble">Eu seguro o tempo.</div>
+      <img class="mascot" src="ovelha-metronomo.webp" alt="Ovelha com um metrônomo" style="width:min(60%,260px)">
+    </div>
+  </div>
+</section>
+
+<!-- 3. ENSAIO (escuro) com o sabiá -->
+<section class="dark2" id="ensaio">
+  <div class="wrap split rev">
+    <div>
+      <h2>Ensaie como se a banda estivesse com você.</h2>
+      <p class="lead">Ouça os acordes, ligue o metrônomo e ajuste a velocidade até ficar seguro. Mudou o tom do cantor? Um toque e a cifra inteira acompanha.</p>
+      <div class="phone shot dk"><div class="island"></div><div class="scr"><div class="status"><span>9:41</span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><span class="bat"></span></span></div><img src="app-kar.webp" alt="Modo karaokê no app: acorde grande no centro, tempos e controles de BPM" loading="lazy"><div class="home"></div></div></div>
+      <div class="feats" id="featsA"></div>
+    </div>
+    <div class="mwrap">
+      <div class="bubble">E aqui a voz entra.</div>
+      <img class="mascot" src="sabia-apontando.webp" alt="Sabiá apontando">
+    </div>
+  </div>
+</section>
+
+<!-- 4. MINISTÉRIO (claro) com a capivara -->
+<section class="white" id="ministerio">
+  <div class="wrap split">
+    <div>
+      <h2>O repertório do culto pronto no celular.</h2>
+      <p class="lead">Monte a lista do domingo, toque em sequência e imprima um PDF limpo se preferir papel.</p>
+      <div class="feats" id="featsB"></div>
+    </div>
+    <div class="mwrap">
+      <div class="bubble">Tá tudo aqui no celular.</div>
+      <img class="mascot" src="capivara-celular.webp" alt="Capivara mostrando o celular">
+    </div>
+  </div>
+</section>
+
+<!-- ENVIAR MÚSICA (escuro) com a capivara no violão -->
+<section class="dark" id="enviar">
+  <div class="wrap split rev">
+    <div>
+      <h2>Envie a música que você gosta. O app monta a cifra.</h2>
+      <p class="lead">Mande o áudio e o Cifra no Ritmo sugere os acordes, os compassos e as partes. Você confere, ajusta o que precisar e já sai tocando.</p>
+      <div class="phone shot"><div class="island"></div><div class="scr"><div class="status"><span>9:41</span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#0F1A3A"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><span class="bat"></span></span></div><img src="app-up.webp" alt="Tela de enviar música no app" loading="lazy"><div class="home"></div></div></div>
+      <div class="flow">
+        <div><b>1</b>Envie o áudio da música</div>
+        <div><b>2</b>O app sugere acordes e compassos</div>
+        <div><b>3</b>Você revisa e toca junto</div>
+      </div>
+      <p class="small">Função em fase de testes. Use gravações suas ou que você tem permissão para usar.</p>
+    </div>
+    <div class="mwrap">
+      <div class="bubble">Manda que eu tiro.</div>
+      <img class="mascot" src="capivara-frente-violao.webp" alt="Capivara tocando violão">
+    </div>
+  </div>
+</section>
+
+<!-- AULAS (branco) com a ovelha joinha -->
+<section class="white" id="aulas">
+  <div class="wrap split rev">
+    <div>
+      <h2>Aprenda a ler a cifra no tempo.</h2>
+      <p class="lead">Aulas curtas, direto no celular, ensinando passo a passo a usar a cifra por compasso. Cada aula termina com você tocando junto.</p>
+      <div class="player" id="player">
+        <div class="vid">
+          <div class="board"><span>Aula 1</span><b>O que é um compasso</b><div class="mini"><i>G</i><i>D</i><i>Em</i><i>C</i></div></div>
+          <img src="capivara-frente-violao.webp" alt="Capivara tocando violão">
+          <span class="ex2">Imagem de exemplo</span>
+          <button class="bigplay" aria-label="Tocar aula de exemplo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>
+        </div>
+        <div class="vbar">
+          <span class="vt vcur">0:00</span>
+          <div class="prog"><div class="vfill"></div></div>
+          <span class="vt" data-len="150">2:30</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </div>
+      </div>
+      <div class="lessons" id="lessons"></div>
+      <div class="fill" style="margin-top:14px"><b>Para preencher</b>Quantas aulas, duração e se fazem parte do plano gratuito ou do completo.</div>
+    </div>
+    <div class="mwrap">
+      <div class="bubble">Eu te ensino.</div>
+      <img class="mascot" src="ovelha-ensinando.webp" alt="Ovelha ensinando, com o dedo para cima" style="width:min(60%,260px)">
+    </div>
+  </div>
+</section>
+
+<!-- 5. PASSOS (claro azul) -->
+<section class="light">
+  <div class="wrap">
+    <h2>Abriu, escolheu, tocou.</h2>
+    <div class="steps">
+      <div class="step">Busque a música ou abra uma playlist.</div>
+      <div class="step">Ajuste o tom e o BPM do seu jeito.</div>
+      <div class="step">Aperte o play e siga as bolinhas.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. PLANOS (escuro) -->
+<section class="dark" id="planos">
+  <div class="wrap">
+    <h2>Escolha como começar.</h2>
+    <p class="lead">Ver as cifras é grátis. Para praticar no ritmo, com som e metrônomo, passe para o Pro.</p>
+    <div class="plans">
+      <div class="plan">
+        <h3>Grátis</h3>
+        <div class="price">R$ 0</div>
+        <ul>
+          <li>Todas as cifras do app, sem limite</li>
+          <li>Cifras por compasso com os tempos marcados</li>
+          <li>Intro, estrofe e refrão separados</li>
+        </ul>
+        <a class="btn ghost full" href="app/">Baixar grátis</a>
+      </div>
+      <div class="plan best">
+        <span class="badge">7 dias grátis</span>
+        <h3>Pro</h3>
+        <div class="price">R$ 29,90<small> / mês</small></div>
+        <p class="note" style="margin-top:2px">ou R$ 179,90 por ano</p>
+        <ul>
+          <li>Tudo do plano Grátis</li>
+          <li>Tocar com som dos acordes</li>
+          <li>Modo karaokê</li>
+          <li>Metrônomo</li>
+          <li>Mudar tom e BPM</li>
+          <li>PDF para imprimir</li>
+          <li>Envie até 5 músicas por mês para o app montar a cifra</li>
+        </ul>
+        <a class="btn main full" href="app/">Testar 7 dias grátis</a>
+      </div>
+    </div>
+    <div class="fill" style="margin-top:16px"><b>Para preencher</b>Links das lojas nos botões.</div>
+  </div>
+</section>
+
+<!-- 7. DEPOIMENTOS (claro) -->
+<section class="white">
+  <div class="wrap">
+    <h2>O que os músicos dizem.</h2>
+    <div class="quotes" id="quotes"></div>
+    <p class="hint" style="text-align:left">Arraste para o lado para ver todos.</p>
+  </div>
+</section>
+
+<!-- 8. PERGUNTAS (claro azul) com a ovelha acenando -->
+<section class="light" id="duvidas">
+  <div class="wrap split rev">
+    <div>
+      <h2>Perguntas frequentes.</h2>
+      <div id="faq" style="margin-top:22px"></div>
+    </div>
+    <div class="mwrap">
+      <div class="bubble">Ficou alguma dúvida?</div>
+      <img class="mascot" src="capivara-pensativa.webp" alt="Capivara pensativa">
+    </div>
+  </div>
+</section>
+
+<!-- 9. CHAMADA FINAL (escuro) -->
+<section class="final dark">
+  <div class="wrap">
+    <h2>Toque no tempo certo já no próximo ensaio.</h2>
+    <p class="lead" style="margin-inline:auto">Cifra no Ritmo. Feito para quem serve tocando.</p>
+    <div class="ctas">
+      <a class="btn main" href="#planos">Quero o Cifra no Ritmo</a>
+    </div>
+    <div class="fill" style="margin:18px auto 0;max-width:380px"><b>Para preencher</b>Links da App Store e do Google Play quando o app estiver publicado.</div>
+    <div class="duo"><img src="capivara-frente-violao.webp" alt="Capivara tocando violão"><img src="sabia-comemorando.webp" alt="Sabiá comemorando"><img src="ovelha-metronomo.webp" alt="Ovelha com metrônomo"></div>
+  </div>
+</section>
+
+<footer>
+  <div style="display:flex;justify-content:center;margin-bottom:12px"><span class="brand"><svg class="sym" viewBox="20 20 160 162" aria-hidden="true"><path d="M100 178 C60 140 28 100 28 66 C28 36 60 24 100 24 C140 24 172 36 172 66 C172 100 140 140 100 178 Z" fill="#2F6BFF"/><polyline points="60,78 78,78 88,60 99,104 110,52 120,90 126,78 140,78" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="110" cy="52" r="9" fill="#E2702B"/></svg><span class="bt">Cifra <span>no Ritmo</span></span></span></div>
+  <p>A cifra no tempo certo.</p>
+  <p style="margin-top:8px"><span class="fill inline" style="font-size:13px">Contato, redes sociais e CNPJ</span></p>
+</footer>
+
+<!-- WHATSAPP: troque PREENCHER pelo número com DDI e DDD, só números. Ex.: 5511999999999 -->
+<a class="wa" id="wa" data-numero="PREENCHER" href="#" aria-label="Falar no WhatsApp">
+  <span class="f">Fale comigo</span>
+  <span class="b"><svg viewBox="0 0 32 32" fill="#fff"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3.2 29l6.4-1.7c2 1.1 4.2 1.6 6.4 1.6 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.5c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.8 1 1-3.7-.3-.4c-1.1-1.7-1.7-3.8-1.7-5.9C5.2 9.9 10 5.2 16 5.2s10.8 4.7 10.8 10.6S22 26.5 16 26.5zm5.9-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg></span>
+</a>
+
+<script>
+{
+  /* ---------- funções ---------- */
+  const I = {
+    play:'<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor" stroke="none"/>',
+    met:'<path d="M9 3h6l4 18H5L9 3z"/><path d="M12 15l5-8"/>',
+    bpm:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+    tom:'<path d="M12 4v16"/><path d="M7 9l5-5 5 5"/><path d="M7 15l5 5 5-5"/>',
+    list:'<path d="M4 6h12M4 12h12M4 18h8"/><circle cx="19" cy="17" r="2"/><path d="M21 17V7"/>',
+    pdf:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>',
+    voz:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    part:'<rect x="3" y="4" width="18" height="5" rx="1.5"/><rect x="3" y="11" width="11" height="4" rx="1.5"/><rect x="3" y="17" width="15" height="4" rx="1.5"/>'
+  };
+  const feat = ([i,t,d]) => `<div class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[i]}</svg></div><div><h3>${t}</h3><p>${d}</p></div></div>`;
+  document.getElementById('featsA').innerHTML = [
+    ['play','Play com som','Ouça os acordes no andamento da música e toque junto.'],
+    ['met','Metrônomo','Liga e desliga com um toque, marcando cada tempo.'],
+    ['bpm','Ajuste de BPM','Comece devagar para aprender e vá acelerando.'],
+    ['tom','Troca de tom','Sobe ou desce o tom e todos os acordes mudam juntos.'],
+    ['voz','Entrada da voz','Fica marcado em qual compasso o cantor entra.']
+  ].map(feat).join('');
+  document.getElementById('featsB').innerHTML = [
+    ['part','Partes separadas','Intro, estrofe e refrão bem visíveis. Repita só a parte que precisa.'],
+    ['list','Playlists','Crie a lista do culto ou do ensaio e toque em sequência.'],
+    ['pdf','PDF para imprimir','Uma folha limpa e clara, com os compassos e os tempos.']
+  ].map(feat).join('');
+
+  /* ---------- depoimentos (substituir pelos reais) ---------- */
+  const av = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+  document.getElementById('quotes').innerHTML = [
+    ['Nome da pessoa','Violonista · Igreja e cidade'],
+    ['Nome da pessoa','Ministro de louvor · Igreja e cidade'],
+    ['Nome da pessoa','Baterista · Igreja e cidade']
+  ].map(([n,r])=>`<figure class="q" style="margin:0"><span class="ex">Exemplo, substituir por depoimento real</span><blockquote>Cole aqui o depoimento real de quem usou o app, com a autorização da pessoa para publicar o nome e a foto.</blockquote><figcaption class="who"><span class="av">${av}</span><span><div class="n">${n}</div><div class="r">${r}</div></span></figcaption></figure>`).join('');
+
+  /* ---------- aulas ---------- */
+  document.getElementById('lessons').innerHTML = [
+    ['O que é um compasso','Entenda os quadrinhos e as bolinhas.'],
+    ['Contando os tempos','Quando trocar de acorde, sem adivinhar.'],
+    ['Intro, estrofe e refrão','Como seguir as partes da música.'],
+    ['Tocando com o metrônomo','Do devagar até o andamento do culto.']
+  ].map(([t,d],i)=>`<div class="les"><div class="th"><b>${i+1}</b><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></div><div><h3>${t}</h3><p>${d}</p></div></div>`).join('');
+
+  /* ---------- players de exemplo ---------- */
+  document.querySelectorAll('.player').forEach(pl=>{ const b=pl.querySelector('.bigplay'), f=pl.querySelector('.vfill'), c=pl.querySelector('.vcur'), L=+pl.querySelector('[data-len]').dataset.len; let t=0, iv=null;
+    b.addEventListener('click',()=>{ if(iv){clearInterval(iv);iv=null;b.style.opacity=1;return;} b.style.opacity=.35;
+      iv=setInterval(()=>{t=(t+1)%(L+1);f.style.width=(t/L*100)+'%';c.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');},250); }); });
+
+  /* ---------- perguntas ---------- */
+  document.getElementById('faq').innerHTML = [
+    ['O que é cifra por compasso?','É a cifra dividida em quadrinhos, um para cada compasso, com bolinhas mostrando quantos tempos cada acorde dura. Assim você sabe exatamente quando trocar de acorde.'],
+    ['Preciso saber ler partitura?','Não. Se você já toca com cifra, vai entender na hora. As bolinhas fazem o papel da contagem.'],
+    ['Que músicas tem no app?','O foco inicial é o louvor gospel, só com músicas licenciadas. O app mostra os acordes e a divisão dos compassos, e toca com o som do próprio app, sem usar a gravação original.'],
+    ['Funciona no celular?','Sim, o app foi feito pensando primeiro no celular.'],
+    ['Quanto custa?','Ver as cifras é grátis e sem limite. O Pro libera tocar com som, metrônomo, mudar tom e BPM, PDF e envio de músicas, por R$ 29,90 por mês ou R$ 179,90 por ano, com 7 dias para testar.']
+  ].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+
+  /* ---------- whatsapp ---------- */
+  const wa = document.getElementById('wa'), num = (wa.dataset.numero || '').replace(/\D/g,'');
+  if (num.length >= 10){ wa.href = 'https://wa.me/' + num; wa.target = '_blank'; wa.rel = 'noopener'; wa.classList.add('ok'); }
+  else wa.addEventListener('click', e => e.preventDefault());
+}
+</script>
+</body>
+</html>
