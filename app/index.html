@@ -1893,6 +1893,67 @@ function sChordsUI(){const s=songs[cur];let box=$('sChords');if(!box){box=docume
 .schall{display:block;margin:14px auto 0;border:0;background:#eaf0ff;color:var(--blue);font:inherit;font-weight:800;font-size:14px;border-radius:99px;padding:10px 20px;cursor:pointer}
 body.edm #sChords{display:none}`;document.head.appendChild(st)}
 
+/* jornada leve: só bolinhas */
+jvRender=function(){const v=$('vLearn');if(!v)return;let box=$('jv');if(!box){box=document.createElement('div');box.id='jv';$('jorn').before(box)}
+ const all=[];JV.forEach((g,gi)=>g.n.forEach(x=>{const it={g:gi,...x};if(x.s){const j=JS.find(y=>y.k===x.s);it.t=j.t;it.lab='Prática';it.done=!!JD[x.s];it.go=j.go}else{const a=AULAS[x.a];it.t=a.t;it.lab='Aula '+(x.a+1)+' · '+a.d;it.done=LDONE.includes(x.a);it.go=()=>openAula(x.a)}all.push(it)}));
+ const cur=all.findIndex(x=>!x.done),nd=all.filter(x=>x.done).length;
+ let h=`<div class="jl-h"><span>Sua jornada</span><b>${cur<0?'Concluída':nd+' de '+all.length}</b></div><div class="jl-bar"><i style="width:${nd/all.length*100}%"></i></div><ol class="jl">`;
+ JV.forEach((g,gi)=>{h+=`<li class="jl-st">Etapa ${gi+1} · ${g.st}</li>`;
+  all.filter(x=>x.g===gi).forEach(x=>{const i=all.indexOf(x),st=x.done?'d':i===cur?'c':'f';
+   h+=`<li class="jl-i ${st}"><button data-i="${i}"><span class="jl-dot"></span><span class="jl-tx"><b>${esc(x.t)}</b><small>${esc(x.lab)}</small></span>${st==='c'?'<span class="jl-go">Começar</span>':''}</button></li>`})});
+ h+=`<li class="jl-i end ${cur<0?'d':'f'}"><button><span class="jl-dot"></span><span class="jl-tx"><b>Pronto para tocar no ritmo</b></span></button></li></ol>`;
+ box.innerHTML=h;
+ box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i>cur&&cur>=0){toast('Termine o passo anterior para liberar este');return}all[i].go()})};
+jvPath=function(){};
+{const st=document.createElement('style');st.textContent=`#jv{max-width:520px;margin:18px auto 14px;padding:0 4px}
+.jl-h{display:flex;justify-content:space-between;align-items:baseline}.jl-h span{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#5a6480}.jl-h b{font-size:14px;color:#121a33}
+.jl-bar{height:4px;background:#e1e7f2;border-radius:99px;margin:8px 0 6px;overflow:hidden}.jl-bar i{display:block;height:100%;background:var(--blue)}
+.jl{list-style:none;margin:0;padding:0;position:relative}.jl::before{content:"";position:absolute;left:9px;top:28px;bottom:22px;width:2px;background:#dbe2ef}
+.jl-st{position:relative;padding:22px 0 6px 34px;font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#8a95ad}
+.jl-i button{position:relative;width:100%;display:flex;align-items:center;gap:14px;background:none;border:0;padding:9px 0;text-align:left;font:inherit;cursor:pointer}
+.jl-dot{position:relative;z-index:1;flex:none;width:20px;height:20px;border-radius:50%;background:#f1f4fa;border:2px solid #c9d2e3;box-sizing:border-box}
+.jl-i.d .jl-dot{background:var(--blue);border-color:var(--blue)}.jl-i.c .jl-dot{background:#fff;border:6px solid var(--blue);box-shadow:0 0 0 5px #2f6bff22}
+.jl-tx{flex:1;min-width:0;line-height:1.25}.jl-tx b{display:block;font-size:15px;font-weight:700;color:#121a33}.jl-tx small{font-size:12px;color:#8a95ad}
+.jl-i.f .jl-tx b{color:#8a95ad;font-weight:600}.jl-i.c .jl-tx b{color:var(--blue)}
+.jl-go{flex:none;font-size:13px;font-weight:800;color:#fff;background:var(--blue);border-radius:99px;padding:6px 14px}
+.jl-i.end .jl-dot{border-color:#f5b301}.jl-i.end.d .jl-dot{background:#f5b301}`;document.head.appendChild(st)}
+
+/* depois de um passo da jornada: aviso de concluído e volta */
+let JFLOW=-1;
+function jvState(){const all=[];JV.forEach(g=>g.n.forEach(x=>{all.push(x.s?{t:JS.find(y=>y.k===x.s).t,done:!!JD[x.s],go:JS.find(y=>y.k===x.s).go}:{t:AULAS[x.a].t,done:LDONE.includes(x.a),go:()=>openAula(x.a)})}));return {all,cur:all.findIndex(x=>!x.done)}}
+const jfb=document.createElement('div');jfb.id='jfb';jfb.className='hide';document.body.appendChild(jfb);
+function jFlowCheck(){if(JFLOW<0)return;const {all,cur}=jvState();if(cur!==-1&&cur<=JFLOW)return;const done=all[JFLOW];JFLOW=-1;
+ const nx=cur>=0?all[cur]:null;
+ jfb.innerHTML=`<div class="jfc"><span class="jfk"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><div class="jft"><b>Passo concluído</b><small>${nx?'Próximo: '+esc(nx.t):'Você terminou a jornada'}</small></div><button class="jfgo">${nx?'Ir para o próximo':'Ver jornada'}</button><button class="jfx" aria-label="Fechar">×</button></div>`;
+ jfb.classList.remove('hide');jfb.querySelector('.jfx').onclick=()=>jfb.classList.add('hide');
+ jfb.querySelector('.jfgo').onclick=()=>{jfb.classList.add('hide');if(nx){JFLOW=cur;nx.go();return}show('learn');const m=document.querySelector('main');if(m)m.scrollTop=0;window.scrollTo(0,0)}}
+{const _m=jMark;jMark=function(k){_m(k);setTimeout(jFlowCheck,600)}}
+document.addEventListener('click',e=>{const b=e.target.closest('#jv [data-i]');if(b){const {cur}=jvState();const i=+b.dataset.i;if(cur>=0&&i===cur)JFLOW=i;jfb.classList.add('hide')}else setTimeout(jFlowCheck,300)},true);
+{const _s=show;show=function(v,...a){if(v==='learn')jfb.classList.add('hide');return _s(v,...a)}}
+{const st=document.createElement('style');st.textContent=`#jfb{position:fixed;left:12px;right:12px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:60;display:flex;justify-content:center;pointer-events:none}#jfb.hide{display:none}
+.jfc{pointer-events:auto;display:flex;align-items:center;gap:12px;width:100%;max-width:460px;background:#fff;border-radius:18px;padding:12px 10px 12px 14px;box-shadow:0 10px 30px #1d2b5530}
+.jfk{flex:none;width:32px;height:32px;border-radius:50%;background:var(--blue);display:grid;place-items:center}.jfk svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.jft{flex:1;min-width:0;line-height:1.25}.jft b{display:block;font-size:15px;color:#121a33}.jft small{display:block;font-size:12px;color:#5a6480;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jfgo{flex:none;border:0;background:var(--blue);color:#fff;font:inherit;font-weight:800;font-size:14px;border-radius:99px;padding:8px 14px;cursor:pointer}.jfx{flex:none;border:0;background:none;font-size:22px;color:#8a95ad;cursor:pointer;padding:0 4px}
+@media (min-width:900px){#jfb{bottom:110px}}`;document.head.appendChild(st)}
+
+{const ab=document.querySelector('#vAula .abox'),nav=document.querySelector('#vAula .anav');if(ab&&nav){$('aRate').before(ab);ab.style.marginTop='16px';const go=$('aGo');nav.prepend(go);go.className='btn2 apri';ab.appendChild(nav);ab.classList.add('abox2')}
+ const st=document.createElement('style');st.textContent=`#vAula .abox.abox2{flex-wrap:wrap;background:#fff;border:0;border-radius:20px;box-shadow:0 4px 14px #1d2b5512;padding:16px}
+#vAula .abox2>div:nth-child(2){flex:1;min-width:0}#vAula .abox2 p{margin:4px 0 0}
+#vAula .abox2 .anav{flex:1 1 100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+#vAula .abox2 .anav .btn2{flex-direction:column;gap:4px;padding:10px 4px;font-size:13px;line-height:1.15;border-radius:14px;text-align:center;min-height:64px}
+#vAula .abox2 .anav .btn2.apri{background:var(--blue);color:#fff;border-color:var(--blue)}
+#vAula .abox2 .anav:has(#aNext.hide){grid-template-columns:1fr 1fr}
+#vAula .arate{margin-top:16px}
+#vAula .abox2 .anav #aNext{background:#fff!important;color:var(--blue)!important;border:1.5px solid var(--blue)!important}`;document.head.appendChild(st)}
+{const sg=$('upSeg');if(sg){const l=document.createElement('p');l.className='seglab';l.textContent='Como você quer criar a cifra?';sg.before(l)}
+ const dz=$('drop');if(dz){const h=document.createElement('p');h.className='drophint';h.id='dropHint';h.innerHTML='<b>1.</b> Escolha o arquivo de áudio aqui embaixo. <b>2.</b> A cifra fica pronta em cerca de 1 minuto.';dz.before(h)}
+ const st=document.createElement('style');st.textContent=`.seglab{margin:14px 0 0;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#5a6480}
+#upSeg.seg{display:flex!important;gap:0!important;background:none!important;padding:0!important;border-bottom:2px solid #dfe5f1;border-radius:0!important;box-shadow:none!important;margin-top:4px}
+#upSeg.seg button{flex:1;background:none!important;color:#5a6480!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:10px 6px 10px!important;margin-bottom:-2px;border-bottom:3px solid transparent!important;text-align:center}
+#upSeg.seg button b{font-size:15px;display:block}#upSeg.seg button small{font-size:12px;color:#8a95ad!important;display:block;margin-top:2px}
+#upSeg.seg button.on{color:var(--blue)!important;border-bottom-color:var(--blue)!important}#upSeg.seg button.on small{color:#5a6480!important}
+.drophint{margin:14px 0 8px;font-size:14px;color:#2a3042;line-height:1.4}.drophint b{color:var(--blue)}`;document.head.appendChild(st)}
 show("home");render();show("home");["spIn","spNew"].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById("splash").classList.add("out");maybeTour()});
 }
 </script>
