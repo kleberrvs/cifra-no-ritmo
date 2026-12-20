@@ -5,7 +5,7 @@ Site público do Cifra no Ritmo, publicado pelo GitHub Pages.
 - Página de vendas: `index.html` (endereço principal)
 - Protótipo do aplicativo: `app/index.html` (endereço `/app`)
 
-Protótipo de teste: a detecção de compassos a partir do áudio ainda é simulada e o arquivo não sai do aparelho.
+Protótipo de teste: ao enviar um áudio, o arquivo vai para o servidor do motor, que devolve a cifra.
 
 ## Como atualizar
 
