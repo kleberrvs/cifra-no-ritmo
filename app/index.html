@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cifra no Ritmo</title>
 <meta name="claude:search" content="Protótipo de aplicativo de cifra compassada, com tela inicial, busca, biblioteca e barra de reprodução, no estilo dos apps de música. Cada cifra mostra os acordes por compasso, quantos tempos cada um dura, a letra embaixo do acorde e onde a voz entra, em seções como intro, estrofe e refrão. O play toca os acordes com som sintetizado e acende o compasso atual. Menu escuro, página clara com azul, PDF para imprimir e tela simulada para enviar uma música e detectar compassos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -606,7 +606,7 @@ div.banner2.lc b{font-size:clamp(17px,4.7vw,30px)!important}
     <h3 id="hinosH">Hinos tradicionais</h3>
     <div class="grid" id="hinos"></div>
     <div class="banner2 lc lcap"><div class="b2t"><b><span class="l1">Tem uma música que</span><span class="l1">ainda não está aqui?</span></b><span>Envie o áudio e a cifra sai na hora, ou peça pelo link e a gente faz em até 2 dias úteis.</span><button class="wbtn upb" data-go="up"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Enviar ou pedir</button></div><div class="tic" data-p="capcel"></div></div>
-    <h3>Todas as cifras</h3>
+    <h3 class="hrow">Todas as cifras <button class="more" id="verTodas">Ver todas</button></h3>
     <div class="grid" id="grid"></div>
     <h3>Pacotes</h3><div class="pacs" id="pacs"></div>
 <h3>Navegar por estilo</h3>
@@ -620,11 +620,18 @@ div.banner2.lc b{font-size:clamp(17px,4.7vw,30px)!important}
     <p class="note">Os vídeos são de exemplo. É só trocar pelos seus quando gravar as aulas.</p>
   </section>
   <section id="vAula" class="pad hide">
+    <button class="pback" id="aBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Voltar para as aulas</button>
     <p class="lstep" id="aStep"></p><h1 id="aT"></h1>
     <div class="vid" id="aVid"><button class="vplay" aria-label="Assistir aula"><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></button><span>Vídeo de exemplo · <b id="aDur"></b></span><small>Troque pelo vídeo da sua aula</small></div>
     <p id="aTxt" class="atxt"></p>
     <div class="abox"><div class="tic" data-p="joinha"></div><div><b>Pratique agora</b><p id="aEx"></p><button class="lbtn" id="aGo">Abrir a cifra</button></div></div>
     <div class="anav"><button class="btn2" id="aDone">Marcar como feita</button><button class="btn2" id="aNext">Próxima aula</button></div>
+    <div class="arate" id="aRate"><b>Avalie esta aula</b><small>Sua nota ajuda a melhorar as próximas aulas.</small>
+      <div class="astars" id="aStars"><button data-n="1" aria-label="1 estrela">★</button><button data-n="2" aria-label="2 estrelas">★</button><button data-n="3" aria-label="3 estrelas">★</button><button data-n="4" aria-label="4 estrelas">★</button><button data-n="5" aria-label="5 estrelas">★</button></div>
+      <textarea id="aCom" rows="3" placeholder="Deixe um comentário (opcional)"></textarea>
+      <button class="lbtn" id="aSend">Enviar avaliação</button>
+      <div class="athx hide" id="aThx"></div>
+    </div>
   </section>
   <section id="vPlanos" class="hide">
     <div class="shero"><img id="sBand" alt="Banda de mascotes do Cifra no Ritmo"><h1>Toque no <em>ritmo</em> certo.</h1><p>Cifras livres para todo mundo. Com o Pro, você pratica a música inteira, no tempo.</p></div>
@@ -644,15 +651,48 @@ div.banner2.lc b{font-size:clamp(17px,4.7vw,30px)!important}
     </div>
   </section>
   <section id="vConta" class="pad hide">
-    <h1>Minha conta</h1>
-    <div class="acc"><div class="tic" data-p="joinha"></div><div><small>Seu plano</small><h3 id="aPlan"></h3><p id="aPlanTxt"></p></div></div>
-    <div class="usage"><div><small>Recursos de prática</small><b id="uSong"></b></div><div><small>Envios este mês</small><b id="uUp"></b></div></div>
-    <div class="anav"><button class="lbtn" id="aSee">Ver planos</button><button class="btn2 hide" id="aCancel">Cancelar assinatura</button></div>
-    <p class="note">Nesta versão de teste, o plano fica salvo só neste aparelho.</p>
+    <div class="prof">
+      <button class="pav" id="pAv" aria-label="Trocar foto"><span id="pAvImg"></span><i><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></button>
+      <input type="file" id="pAvFile" accept="image/*" class="hide">
+      <div class="pinfo"><b id="pName">Seu nome</b><small id="pMail">Toque em Editar perfil para completar</small><span class="ppro" id="aPlan"></span></div>
+    </div>
+    <button class="gbtn" id="gLogin"><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span id="gTxt">Entrar com Google</span></button>
+
+    <h4 class="mgh">Assinatura</h4>
+    <div class="mg">
+      <div class="mi"><span class="mic">★</span><span class="mt"><b>Plano</b><small id="aPlanTxt"></small></span></div>
+      <div class="mi"><span class="mic">♪</span><span class="mt"><b>Recursos de prática</b><small id="uSong"></small></span></div>
+      <div class="mi"><span class="mic">↑</span><span class="mt"><b>Envios este mês</b><small id="uUp"></small></span></div>
+      <button class="mi" id="aSee"><span class="mic">◆</span><span class="mt"><b>Ver planos</b></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="mi hide" id="aCancel"><span class="mic">×</span><span class="mt"><b>Cancelar assinatura</b></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+
+    <h4 class="mgh">Perfil</h4>
+    <div class="mg">
+      <button class="mi" id="pEdit"><span class="mic">✎</span><span class="mt"><b>Editar perfil</b><small>Nome e e-mail</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="mi" id="pPhoto"><span class="mic">◉</span><span class="mt"><b>Foto de perfil</b><small>Escolher do celular</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+
+    <h4 class="mgh">Preferências</h4>
+    <div class="mg">
+      <button class="mi" id="pInst"><span class="mic">♫</span><span class="mt"><b>Desenho dos acordes</b><small id="pInstT"></small></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="mi" id="pAulas"><span class="mic">▶</span><span class="mt"><b>Minhas aulas</b><small>Continue de onde parou</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+
+    <h4 class="mgh">Ajuda</h4>
+    <div class="mg">
+      <button class="mi" id="pTour"><span class="mic">?</span><span class="mt"><b>Ver o tutorial de novo</b></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="mi" id="pCred"><span class="mic">i</span><span class="mt"><b>Créditos e licenças</b></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="mi mout" id="pOut"><span class="mic">⎋</span><span class="mt"><b>Sair da conta</b></span></button>
+    </div>
+    <p class="note">Nesta versão de teste, o perfil e o plano ficam salvos só neste aparelho.</p>
+
+    <details class="tdet"><summary>Área da equipe e testes <span class="tbadge">só vocês veem</span></summary>
     <div class="team"><h3>Teste do plano <span class="tbadge">só no protótipo</span></h3><p class="hint2">Troque para ver o app como um usuário veria.</p><div class="edact" style="margin-bottom:6px"><button id="tsPro">Ver como Pro</button><button id="tsFree">Ver como Grátis</button></div></div>
-    <div class="team"><h3>Área da equipe <span class="tbadge">só vocês veem</span></h3><p class="hint2">Correções que os usuários enviaram. Aprove para entrar na cifra de todo mundo.</p><div id="crL" class="crl"></div><h3 style="margin-top:20px">Pedidos de música</h3><p class="hint2">Músicas que os usuários pediram, com o link de referência quando enviaram. Prazo: 2 dias úteis.</p><div id="rqL" class="crl"></div></div>
-  <p class="note" style="font-size:12px;opacity:.75;padding:10px 16px 24px">Créditos de som: timbres de violão, piano e teclado do banco FluidR3 GM, de Frank Wen, sob licença Creative Commons Atribuição 3.0.</p>
-</section>
+    <div class="team"><h3>Correções enviadas</h3><p class="hint2">Correções que os usuários enviaram. Aprove para entrar na cifra de todo mundo.</p><div id="crL" class="crl"></div><h3 style="margin-top:20px">Pedidos de música</h3><p class="hint2">Músicas que os usuários pediram, com o link de referência quando enviaram. Prazo: 2 dias úteis.</p><div id="rqL" class="crl"></div></div>
+    </details>
+  <div id="credTxt" class="hide"><p class="note" style="font-size:12px;opacity:.75;padding:10px 16px 24px">Créditos de som: timbres de violão, piano e teclado do banco FluidR3 GM, de Frank Wen, sob licença Creative Commons Atribuição 3.0.</p></div>
+  </section>
   <section id="vTop" class="pad hide">
     <h1>Em alta</h1>
     <p class="sub">As cifras que a galera mais está tocando agora.</p>
@@ -666,6 +706,14 @@ div.banner2.lc b{font-size:clamp(17px,4.7vw,30px)!important}
     <div class="list" id="res"></div>
     <h3>Estilos</h3>
     <div class="tiles" id="tiles2"></div>
+  </section>
+  <section id="vTodas" class="pad hide">
+    <button class="pback pbd" id="tBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Voltar ao início</button>
+    <h1>Todas as cifras</h1>
+    <div class="hsearch tsrch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="tq" placeholder="Buscar por música ou artista" autocomplete="off"></div>
+    <div class="tchips" id="tchips"></div>
+    <div class="tbar"><small id="tcount"></small><label>Ordenar <select id="tsort"><option value="az">A a Z</option><option value="art">Artista</option><option value="bpm">Andamento</option></select></label></div>
+    <div class="list" id="allList"></div>
   </section>
   <section id="vLib" class="pad hide">
     <h1>Minha biblioteca</h1>
@@ -1573,6 +1621,140 @@ const _chpOpen0=chpOpen;chpOpen=function(raw){const nm=tr(raw);if(nm!==CHP_LAST)
 .upok .cover{width:72px;height:72px;border-radius:12px;overflow:hidden;flex:none}.upok b{display:block;font-size:18px;margin-top:6px}.upok small{display:block;color:#5a6480;font-size:13px;margin-top:3px}
 .upmsg{margin:12px 0 0;color:#5a6480;line-height:1.45}
 .upbtns{display:flex;flex-direction:column;gap:10px;margin-top:14px}.upbtns .btn{width:100%;justify-content:center}`;document.head.appendChild(st)})();
+
+/* Todas as cifras: 4 no início + página com busca e filtros */
+(function(){let TF='todas';
+ const F=[['todas','Todas',s=>1],['louvor','Louvor',s=>!s.hino&&!s.mine],['hinos','Hinos',s=>s.hino],['minhas','Criadas por mim',s=>s.mine]];
+ const _l=lists;lists=function(){_l();const g=$('grid');if(g)[...g.querySelectorAll('[data-i]')].slice(4).forEach(b=>b.remove())};
+ function norm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+ window.todasList=function(){const q=norm($('tq').value.trim());const f=F.find(x=>x[0]===TF)[2];
+  let r=songs.map((s,i)=>[s,i]).filter(([s])=>f(s)&&(!q||norm(s.t+' '+s.a+' '+(s.g||'')).includes(q)));
+  const so=$('tsort').value;r.sort((a,b)=>so==='bpm'?a[0].bpm-b[0].bpm:so==='art'?norm(a[0].a).localeCompare(norm(b[0].a)):norm(a[0].t).localeCompare(norm(b[0].t)));
+  $('tchips').innerHTML=F.filter(x=>x[0]==='todas'||songs.some(x[2])).map(x=>`<button class="tchip${x[0]===TF?' on':''}" data-f="${x[0]}">${x[1]}</button>`).join('');
+  $('tchips').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{TF=b.dataset.f;todasList()});
+  $('tcount').textContent=r.length+(r.length===1?' cifra':' cifras');
+  $('allList').innerHTML=r.length?r.map(([s,i])=>songRow(s,i)).join(''):'<p class="note" style="padding:20px 4px;color:var(--mute)">Nenhuma cifra encontrada. Tente outro nome ou peça a música em Enviar.</p>';bindSongs($('allList'))};
+ $('tq').addEventListener('input',todasList);$('tsort').addEventListener('change',todasList);
+ const _sh=show;show=function(v){if(v==='todas'){_sh('home');view='todas';$('vHome').classList.add('hide');$('vTodas').classList.remove('hide');$('back').classList.remove('hide');$('topT').textContent='Todas as cifras';todasList();$('main').scrollTop=0;window.scrollTo(0,0);return}$('vTodas').classList.add('hide');_sh.apply(this,arguments)};
+ const _bk=$('back').onclick;$('back').onclick=function(e){if(view==='todas'){show('home');return}return _bk&&_bk.call(this,e)};
+ $('verTodas').onclick=()=>show('todas');
+ const st=document.createElement('style');st.textContent=`.tsrch{margin:6px 0 12px}.tchips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.tchips::-webkit-scrollbar{display:none}
+.tchip{flex:none;border:1px solid #dfe4ef;background:#fff;color:#121a33;border-radius:99px;padding:8px 14px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}.tchip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.tbar{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;color:#5a6480}.tbar small{font-size:13px}.tbar label{font-size:13px;display:flex;gap:6px;align-items:center}.tbar select{font:inherit;font-size:13px;border:1px solid #dfe4ef;border-radius:10px;padding:6px 8px;background:#fff;color:#121a33}`;document.head.appendChild(st);
+ lists()})();
+
+(function(){const h=document.querySelector('#vUp .uphead'),p=$('upIntro');if(!h||!p)return;const c=document.createElement('div');c.className='upcard';h.parentNode.insertBefore(c,h);const t=h.querySelector('.tic'),h1=h.querySelector('h1');const tx=document.createElement('div');tx.className='uptx';c.appendChild(t);tx.appendChild(h1);tx.appendChild(p);c.appendChild(tx);h.remove();
+ const st=document.createElement('style');st.textContent=`.upcard{display:grid;grid-template-columns:min(130px,34vw) minmax(0,1fr);gap:12px;align-items:end;background:#fff;border-radius:20px;box-shadow:0 4px 14px #1d2b5512;padding:16px 16px 0 10px;overflow:hidden}
+.upcard .tic{display:flex;align-items:flex-end;justify-content:center}.upcard .tic img{width:100%;height:auto;max-height:190px;object-fit:contain;filter:none}
+.upcard .uptx{padding-bottom:18px;align-self:center}.upcard h1{margin:0 0 8px;font-size:clamp(22px,6vw,30px);line-height:1.1}.upcard p{font-size:14px;line-height:1.45;margin:0!important}
+.tsrch input{border:0;outline:0;flex:1;font:inherit;font-size:15px;color:#121a33;background:transparent;min-width:0}
+@media(min-width:761px){.upcard{grid-template-columns:200px minmax(0,1fr);padding:24px 28px 0 20px;gap:24px}.upcard .tic img{max-height:240px}}`;document.head.appendChild(st);tics()})();
+
+/* aula: botões e avaliação */
+(function(){const K='cnr_rate';const get=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return{}}};let N=0;
+ const lab=['','Não gostei','Pode melhorar','Boa','Muito boa','Excelente'];
+ function paint(){$('aStars').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.n<=N))}
+ function ui(){const r=get()[aCur];const thx=$('aThx');
+  if(r){N=r.n;thx.innerHTML=`<b>Obrigado pela avaliação</b><span>${'★'.repeat(r.n)}${'☆'.repeat(5-r.n)} · ${lab[r.n]}</span>${r.c?`<p>"${esc(r.c)}"</p>`:''}<button class="aedit">Editar avaliação</button>`;thx.classList.remove('hide');['aStars','aCom','aSend'].forEach(id=>$(id).classList.add('hide'));thx.querySelector('.aedit').onclick=()=>{thx.classList.add('hide');['aStars','aCom','aSend'].forEach(id=>$(id).classList.remove('hide'));$('aCom').value=r.c||'';paint()}}
+  else{N=0;$('aCom').value='';thx.classList.add('hide');['aStars','aCom','aSend'].forEach(id=>$(id).classList.remove('hide'))}paint()}
+ $('aStars').querySelectorAll('button').forEach(b=>b.onclick=()=>{N=+b.dataset.n;paint()});
+ $('aSend').onclick=()=>{if(!N){toast('Escolha de 1 a 5 estrelas');return}const R=get();R[aCur]={n:N,c:$('aCom').value.trim().slice(0,500)};try{localStorage.setItem(K,JSON.stringify(R))}catch(e){}ui();toast('Avaliação enviada')};
+ const _oa=openAula;openAula=function(i){_oa(i);
+  $('aDone').innerHTML=(LDONE.includes(i)?'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Aula feita':'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>Marcar como feita');
+  $('aNext').innerHTML='Próxima aula<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';ui()};
+ const st=document.createElement('style');st.textContent=`#vAula .anav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+#vAula .anav .btn2{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;padding:14px 10px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;border:1.5px solid var(--blue);background:#fff;color:var(--blue)}
+#vAula .anav .btn2 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#vAula #aNext{background:var(--blue);color:#fff}#vAula #aNext.hide{display:none}#vAula .anav:has(#aNext.hide){grid-template-columns:1fr}
+#vAula #aDone.on{background:#e7f6ee;border-color:#1f9d55;color:#1f7a45}
+.arate{background:#fff;border:1px solid #e3e8f2;border-radius:18px;padding:16px;margin-top:16px;display:flex;flex-direction:column;gap:10px}
+.arate>b{font-size:17px}.arate>small{color:#5a6480;margin-top:-6px}
+.astars{display:flex;gap:6px}.astars button{border:0;background:none;font-size:34px;line-height:1;color:#d4dae6;cursor:pointer;padding:0 2px}.astars button.on{color:#f5b301}
+.arate textarea{font:inherit;font-size:15px;border:1.5px solid #dbe2ef;border-radius:12px;padding:10px 12px;resize:vertical;color:#121a33}
+.arate .lbtn{align-self:flex-start}
+.athx b{display:block}.athx span{color:#f5b301;font-size:18px;letter-spacing:1px}.athx p{margin:6px 0 0;color:#5a6480;font-style:italic}
+.aedit{margin-top:8px;border:0;background:none;color:var(--blue);font:inherit;font-weight:700;padding:0;cursor:pointer;text-decoration:underline}`;document.head.appendChild(st)})();
+
+$('aBack').onclick=()=>show('learn');$('tBack').onclick=()=>show('home');
+(function(){const st=document.createElement('style');st.textContent=`.pback{display:inline-flex;align-items:center;gap:6px;border:1px solid #dfe4ef;background:#fff;color:var(--blue);font:inherit;font-weight:700;font-size:14px;border-radius:99px;padding:8px 14px 8px 10px;cursor:pointer;margin:0 0 10px}.pback svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.pbd{display:none}@media(min-width:761px){.pbd{display:inline-flex}}`;document.head.appendChild(st)})();
+
+/* conta: perfil, foto, Google (preparado), menu */
+(function(){const PK='cnr_prof';const gp=()=>{try{return JSON.parse(localStorage.getItem(PK)||'{}')}catch(e){return{}}};const sp=o=>{try{localStorage.setItem(PK,JSON.stringify(o))}catch(e){toast('A foto ficou grande demais para salvar')}};
+ function ui(){const p=gp();$('pName').textContent=p.name||'Seu nome';$('pMail').textContent=p.mail||'Toque em Editar perfil para completar';
+  $('pAvImg').innerHTML=p.foto?`<img src="${p.foto}" alt="">`:`<b>${esc((p.name||'?').trim().charAt(0).toUpperCase()||'?')}</b>`;
+  $('pInstT').textContent=(typeof CHP_T!=='undefined'&&CHP_T==='teclado')?'Teclado':'Violão'}
+ const pick=()=>$('pAvFile').click();$('pAv').onclick=pick;$('pPhoto').onclick=pick;
+ $('pAvFile').onchange=()=>{const f=$('pAvFile').files[0];$('pAvFile').value='';if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),z=256;c.width=c.height=z;const k=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,z,z);const p=gp();p.foto=c.toDataURL('image/jpeg',.85);sp(p);ui();toast('Foto atualizada');URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)};
+ $('pEdit').onclick=()=>{const p=gp();dlg(`<h4>Editar perfil</h4><label class="pf">Nome<input id="pfN" value="${esc(p.name||'')}" autocomplete="name"></label><label class="pf">E-mail<input id="pfM" type="email" value="${esc(p.mail||'')}" autocomplete="email"></label><div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" id="pfC">Cancelar</button><button class="btn pri" id="pfS">Salvar</button></div>`,()=>{$('pfC').onclick=closeDlg;$('pfS').onclick=()=>{const q=gp();q.name=$('pfN').value.trim().slice(0,60);q.mail=$('pfM').value.trim().slice(0,120);sp(q);ui();closeDlg();toast('Perfil salvo')}})};
+ $('gLogin').onclick=()=>toast('Entrar com Google chega na versão final do app');
+ $('pInst').onclick=()=>{CHP_T=CHP_T==='teclado'?'violao':'teclado';try{localStorage.setItem('cnr_chp',CHP_T)}catch(e){}ui();toast('Acordes no '+(CHP_T==='teclado'?'teclado':'violão'))};
+ $('pAulas').onclick=()=>show('learn');
+ $('pTour').onclick=()=>{const t=$('tour');if(t){t.classList.remove('hide');if(typeof tourShow==='function'){tI=0;tourShow()}}};
+ $('pCred').onclick=()=>dlg(`<h4>Créditos e licenças</h4>${$('credTxt').innerHTML}<div style="display:flex;justify-content:flex-end"><button class="btn pri" id="cdOk">Fechar</button></div>`,()=>{$('cdOk').onclick=closeDlg});
+ $('pOut').onclick=()=>toast('Sair fica disponível quando o login estiver ligado');
+ const _sh=show;show=function(v){_sh.apply(this,arguments);if(v==='conta')ui()};ui();
+ const st=document.createElement('style');st.textContent=`
+.prof{display:flex;align-items:center;gap:16px;background:#fff;border-radius:20px;padding:18px;box-shadow:0 4px 14px #1d2b5512}
+.pav{position:relative;width:78px;height:78px;border-radius:50%;border:0;padding:0;background:linear-gradient(135deg,#3b82f6,#1d4ed8);cursor:pointer;flex:none}
+.pav>span{display:flex;width:100%;height:100%;border-radius:50%;overflow:hidden;align-items:center;justify-content:center}.pav>span img{width:100%;height:100%;object-fit:cover}.pav>span b{color:#fff;font-size:30px}
+.pav i{position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0003;display:flex;align-items:center;justify-content:center}
+.pav i svg{width:16px;height:16px;fill:none;stroke:var(--blue);stroke-width:2}
+.pinfo{min-width:0}.pinfo b{display:block;font-size:20px;line-height:1.2}.pinfo small{display:block;color:#5a6480;font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis}
+.ppro{display:inline-block;margin-top:8px;background:var(--blue);color:#fff;font-weight:800;font-size:12px;border-radius:99px;padding:3px 10px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:12px;border:1.5px solid #dbe2ef;background:#fff;border-radius:14px;padding:13px;font:inherit;font-weight:700;font-size:15px;color:#121a33;cursor:pointer}
+.mgh{margin:22px 4px 8px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:#5a6480}
+.mg{background:#fff;border-radius:18px;box-shadow:0 4px 14px #1d2b5510;overflow:hidden}
+.mi{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:0;background:none;font:inherit;text-align:left;color:#121a33;border-top:1px solid #eef1f6}
+.mg>.mi:first-child{border-top:0}button.mi{cursor:pointer}button.mi:active{background:#f4f6fb}
+.mi.hide{display:none}
+.mic{width:34px;height:34px;border-radius:10px;background:#eef3ff;color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.mt{flex:1;min-width:0}.mt b{display:block;font-size:15px}.mt small{display:block;color:#5a6480;font-size:13px}
+.chev{width:18px;height:18px;fill:none;stroke:#a3adc2;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mout .mic{background:#fdeceb;color:#d14343}.mout b{color:#d14343}
+.tdet{margin-top:22px;background:#fff;border-radius:18px;padding:12px 14px}.tdet summary{cursor:pointer;font-weight:800;list-style:none}.tdet summary::-webkit-details-marker{display:none}
+.pf{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#5a6480;margin-bottom:10px}.pf input{font:inherit;font-size:15px;border:1.5px solid #dbe2ef;border-radius:10px;padding:10px;color:#121a33}
+html,body{height:100%;height:100dvh}.app{height:100%;height:100dvh}
+.tabs{padding-bottom:env(safe-area-inset-bottom)}`;document.head.appendChild(st)})();
+
+(function(){const CH='<svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';const _pu=planUI;planUI=function(){_pu.apply(this,arguments);const b=$('aSee');if(b&&!b.querySelector('.mt')){const t=b.textContent.trim()||'Ver planos';b.innerHTML=`<span class="mic">◆</span><span class="mt"><b>${esc(t)}</b></span>${CH}`}};planUI()})();
+
+/* sinais de navegação no compasso: retornelo, segno, fine, D.C., D.S. */
+(function(){const MKS=[['rs','Início do retornelo','𝄆'],['re','Fim do retornelo','𝄇'],['segno','Segno','𝄋'],['fine','Fine','Fine'],['dc','Da Capo (D.C.)','D.C.'],['ds','Dal Segno (D.S.)','D.S.']];
+ let BS=null,MK=[];
+ const _bs=barSheet;barSheet=function(si,mi){const sec=songs[cur].secs[si];BS={si,mi};MK=((sec.mk||{})[mi]||[]).slice();_bs(si,mi)};
+ const _eo=edOpen;edOpen=function(html){if(BS&&/^<h3>Compasso /.test(html)){const blk=`<div class="mkbox"><b>Sinais do compasso</b><div class="mkg">${MKS.map(([k,l,g])=>`<button class="mkb${MK.includes(k)?' on':''}" data-mk="${k}"><span>${g}</span>${l}</button>`).join('')}</div></div>`;html=html.replace('<button class="lbtn" id="edOk"',blk+'<button class="lbtn" id="edOk"')}
+  _eo(html);if(BS)$('edCard').querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{const k=b.dataset.mk;MK=MK.includes(k)?MK.filter(x=>x!==k):MK.concat(k);if(k==='dc'&&MK.includes('dc'))MK=MK.filter(x=>x!=='ds');if(k==='ds'&&MK.includes('ds'))MK=MK.filter(x=>x!=='dc');$('edCard').querySelectorAll('[data-mk]').forEach(x=>x.classList.toggle('on',MK.includes(x.dataset.mk)))})};
+ const shift=(sec,from,d)=>{if(!sec.mk)return;const n={};Object.keys(sec.mk).forEach(k=>{const i=+k;if(d<0&&i===from)return;n[i>from||(d>0&&i>from)?i+d:i]=sec.mk[k]});sec.mk=n};
+ document.addEventListener('click',e=>{if(!BS)return;const t=e.target.closest('#edOk,#edDup,#edAfter,#edDel,#edCancel');if(!t)return;const sec=songs[cur].secs[BS.si],mi=BS.mi;
+  if(t.id==='edOk'&&!t.disabled){sec.mk=sec.mk||{};if(MK.length)sec.mk[mi]=MK.slice();else delete sec.mk[mi]}
+  else if(t.id==='edDup'||t.id==='edAfter'){shift(sec,mi,1);if(t.id==='edDup'&&sec.mk&&sec.mk[mi])sec.mk[mi+1]=[...sec.mk[mi]]}
+  else if(t.id==='edDel'&&sec.m.length>1)shift(sec,mi,-1);
+  BS=null},true);
+ const _ec=edClose;edClose=function(){_ec();BS=null};
+ const G={segno:'𝄋',fine:'Fine',dc:'D.C.',ds:'D.S.'};
+ const _r=render;render=function(){_r.apply(this,arguments);const s=songs[cur];if(!s)return;s.secs.forEach((sec,si)=>{if(!sec.mk)return;Object.entries(sec.mk).forEach(([mi,L])=>{const b=document.getElementById('b'+si+'_'+mi);if(!b)return;if(L.includes('rs'))b.classList.add('mkrs');if(L.includes('re'))b.classList.add('repend');const t=L.filter(k=>G[k]).map(k=>`<i class="mk-${k}">${G[k]}</i>`).join('');if(t){const sp=document.createElement('span');sp.className='mkl';sp.innerHTML=t;b.appendChild(sp)}})})};
+ const st=document.createElement('style');st.textContent=`.mkbox{margin:4px 0 2px}.mkbox>b{display:block;font-size:14px;margin-bottom:8px}
+.mkg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mkb{display:flex;align-items:center;gap:8px;border:1.5px solid #dbe2ef;background:#fff;border-radius:12px;padding:9px 10px;font:inherit;font-size:13px;font-weight:700;color:#121a33;cursor:pointer;text-align:left}
+.mkb span{min-width:30px;font-size:15px;color:var(--blue);font-family:"Apple Symbols","Segoe UI Symbol","Noto Music",serif;text-align:center}.mkb.on{border-color:var(--blue);background:#eef3ff;color:var(--blue)}
+.bar.mkrs{border-left:5px solid var(--ink)!important}
+.bar.mkrs::before{content:"";position:absolute;left:4px;top:0;bottom:0;border-left:2px solid var(--ink)}
+.bar.mkrs::after{content:"";position:absolute;left:10px;top:calc(50% - 9px);width:5px;height:18px;background:radial-gradient(circle,var(--ink) 2.4px,transparent 2.6px) 0 0/5px 9px repeat-y}
+.bar.mkrs .ch{padding-left:14px}.bar.repend .ch{padding-right:14px}
+.mkl{position:absolute;right:6px;top:-11px;display:flex;gap:4px;z-index:2}.mkl i{font-style:italic;font-weight:800;font-size:11px;background:#fff;color:#121a33;border:1px solid #cfd6e4;border-radius:6px;padding:1px 5px;line-height:1.3}.mkl i.mk-segno{font-style:normal;font-size:14px;font-family:"Apple Symbols","Segoe UI Symbol","Noto Music",serif;padding:0 5px}
+#sheet .bar{position:relative}`;document.head.appendChild(st)})();
+
+/* modo correção: barra fixa embaixo e sem sobreposição */
+(function(){const bar=document.createElement('div');bar.id='crBar';bar.className='hide';bar.innerHTML='<div><b id="crBT">Corrigindo a cifra</b><small id="crBS">Toque num compasso para mudar</small></div><button id="crBB">Enviar correção</button>';document.body.appendChild(bar);
+ $('crBB').onclick=()=>$('edDone').click();
+ function upd(){const on=document.body.classList.contains('edm')&&view==='cifra';bar.classList.toggle('hide',!on);if(!on)return;
+  if(CORR){let n=0;try{const d=crDiff(CORR.before,snap(songs[cur]));n=d.parts+d.info}catch(e){}$('crBT').textContent='Corrigindo a cifra';$('crBS').textContent=n?`${n} mudança${n>1?'s':''} para enviar`:'Toque num compasso para mudar';$('crBB').textContent='Enviar correção';$('crBB').classList.toggle('dim',!n)}
+  else{$('crBT').textContent='Editando a cifra';$('crBS').textContent='As mudanças ficam salvas neste aparelho';$('crBB').textContent='Pronto';$('crBB').classList.remove('dim')}}
+ const _r=render;render=function(){_r.apply(this,arguments);upd()};const _s=show;show=function(){_s.apply(this,arguments);upd()};
+ const st=document.createElement('style');st.textContent=`#crBar{position:fixed;left:10px;right:10px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:10px;background:#0b1026;color:#fff;border-radius:16px;padding:10px 10px 10px 16px;box-shadow:0 10px 30px #0b102655}
+#crBar.hide{display:none}#crBar div{flex:1;min-width:0}#crBar b{display:block;font-size:15px}#crBar small{display:block;font-size:12px;opacity:.75}
+#crBar button{border:0;background:var(--blue);color:#fff;font:inherit;font-weight:800;font-size:15px;border-radius:12px;padding:12px 16px;cursor:pointer;white-space:nowrap}#crBar button.dim{opacity:.6}
+body.edm #vCifra .tools{position:static!important}body.edm #sheet{padding-bottom:90px}
+@media(min-width:761px){#crBar{left:auto;right:24px;bottom:110px;max-width:460px}}`;document.head.appendChild(st)})();
 show("home");render();show("home");["spIn","spNew"].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById("splash").classList.add("out");maybeTour()});
 }
 </script>
