@@ -1327,7 +1327,7 @@ $('sndOn').addEventListener('click',testSom);
 
 /* som por elemento de audio (funciona no iPhone em silencioso e onde o Web Audio fica bloqueado) */
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-let htmlSnd=IOS&&!('audioSession' in navigator);const WAVC={};
+let htmlSnd=!(window.AudioContext||window.webkitAudioContext);const WAVC={};
 function wavURL(freqs,dur,kind){const sr=22050,n=Math.floor(sr*dur),b=new ArrayBuffer(44+n*2),v=new DataView(b);
  const w=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i))};
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
@@ -2056,6 +2056,11 @@ window.waOK=()=>!htmlSnd&&typeof actx!=='undefined'&&actx&&actx.state==='running
 {const _p=paint;paint=function(){if(PAINT_DELAY>4){const d=PAINT_DELAY;setTimeout(()=>{if(playing)_p()},d);return}return _p()}}
 {const _c=click;click=function(strong){if(SCHED_T!=null&&waOK()){if(!metroOn)return;const t=SCHED_T,o=actx.createOscillator(),g=actx.createGain();o.frequency.value=strong?1600:1050;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.06);return}return _c(strong)}}
 {const _s=strum;strum=function(name,beatSec,strong){if(SCHED_T!=null&&waOK()&&somOn&&(sfReady||timbre==='dedilhado')){const c=getChord(name,beatSec,strong);if(!c)return;if(!c.buf){c.buf=actx.createBuffer(1,c.pcm.length,SR2);c.buf.getChannelData(0).set(c.pcm)}const src=actx.createBufferSource(),g=actx.createGain();g.gain.value=.9;src.buffer=c.buf;src.connect(g).connect(actx.destination);src.start(SCHED_T);return}return _s(name,beatSec,strong)}}
+/* iPhone antigo: um áudio mudo em loop libera o som do Web Audio mesmo com a chave do silencioso */
+let _unm=null;function unmuteIOS(){if(!IOS||_unm)return;try{const n=4000,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ _unm=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));_unm.loop=true;_unm.setAttribute('playsinline','');_unm.setAttribute('x-webkit-airplay','deny');const p=_unm.play();if(p&&p.catch)p.catch(()=>{_unm=null})}catch(e){_unm=null}}
+{const _x=ctx;ctx=function(){unmuteIOS();return _x()}}
+document.addEventListener('visibilitychange',()=>{if(_unm){if(document.hidden)_unm.pause();else _unm.play().catch(()=>{})}});
 show("home");render();show("home");document.body.classList.toggle('incifra',view==='cifra');["spIn","spNew"].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById("splash").classList.add("out");maybeTour()});
 }
 </script>
