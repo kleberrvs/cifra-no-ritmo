@@ -1793,10 +1793,10 @@ body.edm #vCifra .tools{position:static!important}body.edm #sheet{padding-bottom
  const _b=$('back').onclick;$('back').onclick=function(e){if(TABS.includes(view)){show('home');return}return _b&&_b.call(this,e)};
  const t=$('topT'),lg=t.previousElementSibling;[t,lg].forEach(x=>{if(x){x.style.cursor='pointer';x.addEventListener('click',()=>show('home'))}})})();
 /* jornada do Aprender */
-const JV=[{st:'Primeiros passos',p:'capvio',n:[{s:'open'},{a:0}]},
- {st:'Sentindo o pulso',p:'baquetas',n:[{s:'play'},{a:1}]},
+const JV=[{st:'Primeiros passos',p:'capvio',n:[{a:0}]},
+ {st:'Sentindo o pulso',p:'baquetas',n:[{a:1}]},
  {st:'Partes da música',p:'sabmic',n:[{a:2}]},
- {st:'No tempo certo',p:'metronomo',n:[{s:'metro'},{a:3}]},
+ {st:'No tempo certo',p:'metronomo',n:[{a:3}]},
  {st:'Mudando o tom',p:'capvio',n:[{a:4}]},
  {st:'Desafio final',p:'capvio',n:[{a:5}]}];
 function jvRender(){const v=$('vLearn');if(!v)return;let box=$('jv');
@@ -1858,7 +1858,7 @@ function tabUI(){$('tabN').innerHTML=TAB_N.map((n,i)=>`<button class="${i===tabN
  vAc.querySelectorAll('.tabsw button').forEach(b=>b.classList.toggle('on',b.dataset.i===tabI));
  const list=[];TAB_N.forEach((n,ni)=>{if(tabT<0&&ni!==tabN)return;TAB_T.forEach((t,ti)=>{if(tabT>=0&&ti!==tabT)return;list.push(n+t[0])})});
  $('tabG').innerHTML=list.map(nm=>`<button class="tabc" data-c="${esc(nm)}"><b>${esc(nm)}</b><div class="tabd">${tabI==='violao'?guitarSVG(nm):keysSVG(nm)}</div></button>`).join('');
- $('tabN').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{tabN=+b.dataset.n;if(tabT>=0)tabT=-1;tabUI()});
+ $('tabN').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{tabN=+b.dataset.n;tabUI()});
  $('tabT').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tabT=+b.dataset.t;tabUI()});
  $('tabG').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{CHP_T=tabI;chpTab(b.dataset.c)})}
 vAc.querySelectorAll('.tabsw button').forEach(b=>b.onclick=()=>{tabI=b.dataset.i;try{localStorage.setItem('cnr_chp',tabI)}catch(x){}tabUI()});
@@ -1900,8 +1900,8 @@ jvRender=function(){const v=$('vLearn');if(!v)return;let box=$('jv');if(!box){bo
  let h=`<div class="jl-h"><span>Sua jornada</span><b>${cur<0?'Concluída':nd+' de '+all.length}</b></div><div class="jl-bar"><i style="width:${nd/all.length*100}%"></i></div><ol class="jl">`;
  JV.forEach((g,gi)=>{h+=`<li class="jl-st">Etapa ${gi+1} · ${g.st}</li>`;
   all.filter(x=>x.g===gi).forEach(x=>{const i=all.indexOf(x),st=x.done?'d':i===cur?'c':'f';
-   h+=`<li class="jl-i ${st}"><button data-i="${i}"><span class="jl-dot"></span><span class="jl-tx"><b>${esc(x.t)}</b><small>${esc(x.lab)}</small></span>${st==='c'?'<span class="jl-go">Começar</span>':''}</button></li>`})});
- h+=`<li class="jl-i end ${cur<0?'d':'f'}"><button><span class="jl-dot"></span><span class="jl-tx"><b>Pronto para tocar no ritmo</b></span></button></li></ol>`;
+   h+=`<li class="jl-i ${st}"><button data-i="${i}"><span class="jl-dot">${st==='d'?JIC.ok:st==='c'?JIC.pl:JIC.lk}</span><span class="jl-tx"><b>${esc(x.t)}</b><small>${esc(x.lab)}${st==='f'?' · bloqueada':''}</small></span></button></li>`})});
+ h+=`<li class="jl-i end ${cur<0?'d':'f'}"><button><span class="jl-dot"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="#f5b301"/></svg></span><span class="jl-tx"><b>Pronto para tocar no ritmo</b></span></button></li></ol>`;
  box.innerHTML=h;
  box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i>cur&&cur>=0){toast('Termine o passo anterior para liberar este');return}all[i].go()})};
 jvPath=function(){};
@@ -1963,6 +1963,61 @@ document.addEventListener('click',e=>{const b=e.target.closest('#jv [data-i]');i
 @media (max-width:760px){body.incifra #mprog{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:#8a95ad;font-variant-numeric:tabular-nums;margin-top:-2px}
 #mprog .mtrack{flex:1;height:5px;background:#e1e7f2;border-radius:99px;overflow:hidden;cursor:pointer}
 #mprog .mtrack i{display:block;height:4px;background:var(--blue);border-radius:99px;transition:width .25s linear}}`;document.head.appendChild(st)}
+
+/* praticar a partir da aula e voltar */
+let APRAT=-1;const abk=document.createElement('div');abk.id='abk';abk.className='hide';document.body.appendChild(abk);
+function abkShow(){const i=APRAT;abk.innerHTML=`<div class="jfc"><span class="jfk"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="#fff" stroke="none"/></svg></span><div class="jft"><b>Praticando a aula ${i+1}</b><small>${esc(AULAS[i].t)}</small></div><button class="jfgo">Voltar para a aula</button></div>`;abk.classList.remove('hide');
+ abk.querySelector('.jfgo').onclick=()=>{const k=APRAT;APRAT=-1;abk.classList.add('hide');try{pause()}catch(e){}if(!LDONE.includes(k)){LDONE.push(k);saveL();toast('Prática feita. Aula '+(k+1)+' concluída')}openAula(k)}}
+$('aGo').onclick=()=>{APRAT=aCur;openSong(AULAS[aCur].s);abkShow()};
+{const _s=show;show=function(v,...a){const r=_s(v,...a);if(v!=='cifra'&&APRAT>=0&&v!=='aula'){}abk.classList.toggle('hide',!(view==='cifra'&&APRAT>=0));return r}}
+{const st=document.createElement('style');st.textContent=`#abk{position:fixed;left:12px;right:12px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:60;display:flex;justify-content:center;pointer-events:none}#abk.hide{display:none}@media (min-width:900px){#abk{bottom:110px}}`;document.head.appendChild(st)}
+jFlowCheck=function(){JFLOW=-1};
+const JIC={ok:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',pl:'<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="#fff"/></svg>',lk:'<svg viewBox="0 0 24 24"><rect x="5.5" y="11" width="13" height="9" rx="2.5" fill="none" stroke="#9aa5bd" stroke-width="2.2"/><path d="M8.5 11V8.5a3.5 3.5 0 0 1 7 0V11" fill="none" stroke="#9aa5bd" stroke-width="2.2"/></svg>'};
+{const st=document.createElement('style');st.textContent=`.jl::before{left:17px!important}
+.jl-dot{width:36px!important;height:36px!important;border:0!important;display:grid;place-items:center;background:#e6ebf4!important;box-shadow:none!important}
+.jl-dot svg{width:18px;height:18px}.jl-i.d .jl-dot{background:var(--blue)!important}.jl-i.c .jl-dot{background:var(--blue)!important;box-shadow:0 0 0 6px #2f6bff26!important}.jl-i.c .jl-dot svg{margin-left:2px}
+.jl-st{padding-left:52px!important}.jl-i button{gap:16px!important;padding:8px 0!important}.jl-i.end .jl-dot{background:#fff3cf!important}`;document.head.appendChild(st)}
+$('aNext').addEventListener('click',e=>{if(!LDONE.includes(aCur)){e.stopImmediatePropagation();e.preventDefault();toast('Marque esta aula como feita para liberar a próxima')}},true);
+/* tabelão: variações do acorde escolhido */
+function chordShapes(name){const n=notesOf(name);if(!n)return [];const pcs=[...new Set(n.iv.map(x=>(n.root+x)%12))];const need=new Set(pcs.slice(0,Math.min(pcs.length,4)));need.add(n.root);
+ const res=[];
+ for(let b=0;b<=10;b++){const opts=TUN.map(t=>{const o=[-1];if(pcs.includes(t%12))o.push(0);for(let f=Math.max(1,b);f<=b+3;f++)if(pcs.includes((t+f)%12))o.push(f);return o});
+  let best=null,bs=-1e9;const cur=[];
+  (function rec(i){if(i===6){const v=cur.slice();const first=v.findIndex(f=>f>=0);if(first<0||first>2)return;for(let k=first;k<6;k++)if(v[k]<0)return;
+    if((TUN[first]+v[first])%12!==n.root)return;const snd=v.filter(f=>f>=0).map((f,k)=>0);const notes=v.map((f,k)=>f>=0?(TUN[k]+f)%12:null).filter(x=>x!==null);if(notes.length<4)return;for(const r of need)if(!notes.includes(r))return;
+    const fr=v.filter(f=>f>0);if(!fr.length&&b>0)return;const mn=fr.length?Math.min(...fr):0,mx=fr.length?Math.max(...fr):0;if(mx-mn>3)return;if(b>0&&mn!==b)return;
+    const vi=vInfo(v);let fingers=fr.length;if(vi.barre)fingers=fr.filter(f=>f!==vi.barre.fret).length+1;if(fingers>4)return;
+    const opn=v.filter(f=>f===0).length;const sc=notes.length*3-fingers-mn*.3-(b>=4?opn*2:0);if(sc>bs){bs=sc;best=vi}return}
+   for(const f of opts[i]){cur[i]=f;rec(i+1)}})(0);
+  if(best&&!res.some(r=>r.v.join()===best.v.join()))res.push(best)}
+ return res.slice(0,6)}
+tabUI=(function(){const old=tabUI;return function(){old();if(tabT<0)return;const nm=TAB_N[tabN]+TAB_T[tabT][0];const sh=chordShapes(nm);const g=tabI==='violao';
+ $('tabG').innerHTML=(g?(sh.length?sh:[null]).map((x,i)=>`<button class="tabc" data-c="${esc(nm)}"><b>${esc(nm)}</b><small class="tabf">${x?('Forma '+(i+1)+(x.mx<=4?' · posição aberta':' · '+x.mn+'ª casa')):''}</small><div class="tabd">${x?guitarSVG(nm,x):guitarSVG(nm)}</div></button>`).join(''):`<button class="tabc" data-c="${esc(nm)}"><b>${esc(nm)}</b><div class="tabd">${keysSVG(nm)}</div></button>`);
+ $('tabG').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{CHP_T=tabI;chpTab(b.dataset.c)})}})();
+{const st=document.createElement('style');st.textContent='.tabf{display:block;font-size:12px;color:#5a6480;font-weight:700;margin-top:2px}';document.head.appendChild(st)}
+
+{const h=document.querySelector('#vAcordes .tabh');if(h){const sw=h.querySelector('.tabsw');const top=document.createElement('div');top.className='tabtop';top.innerHTML=`<div class="tabtx"><small>Ferramenta</small><h1>Tabelão de acordes</h1><p>Escolha a nota e o tipo. Toque no acorde para ver maior, ouvir e ver outras formas.</p></div><img src="${POSES.capvio}" alt="">`;h.replaceWith(top);top.after(sw);sw.classList.add('tabsw2')}
+ const st=document.createElement('style');st.textContent=`.tabtop{display:flex;align-items:center;gap:8px;background:#fff;border-radius:22px;padding:16px 8px 16px 18px;box-shadow:0 4px 14px #1d2b5512;margin-top:4px;overflow:hidden}
+.tabtx{flex:1;min-width:0}.tabtx small{font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--blue)}.tabtx h1{margin:2px 0 6px;font-size:clamp(24px,7vw,34px);line-height:1.05}.tabtx p{margin:0;color:#5a6480;font-size:14px;line-height:1.4}
+.tabtop img{flex:none;width:clamp(110px,34vw,170px);height:auto;margin:-6px -4px -18px 0}
+.tabsw.tabsw2{width:max-content;margin:14px 0 2px}`;document.head.appendChild(st)}
+/* som novo: violão dedilhado (Karplus-Strong) e um pouco de eco em todos */
+TIMB.dedilhado='Violão dedilhado';
+function ksNote(f,n,off,g,out){const N=Math.max(2,Math.round(SR2/f));const buf=new Float32Array(N);let lp=0;for(let i=0;i<N;i++){const w=Math.random()*2-1;lp=lp*.5+w*.5;buf[i]=lp}
+ const decay=Math.min(.9985,.996+f/60000),bright=f>400?.45:.5;let idx=0;for(let i=off;i<n;i++){const a=buf[idx],b=buf[(idx+1)%N];const v=(a*bright+b*(1-bright))*decay;buf[idx]=v;out[i]+=a*g;idx=(idx+1)%N}}
+const _rc=renderChord;renderChord=function(midis,L,tb){let out;
+ if(tb==='dedilhado'){const n=Math.floor(SR2*(L+1.0));out=new Float32Array(n);const relStart=Math.floor(SR2*L),rel=SR2*.9;
+  midis.forEach((m,k)=>ksNote(440*2**((m-69)/12),n,Math.floor(k*.024*SR2),k===0?.5:.36,out));
+  let y=0;for(let i=0;i<n;i++){y+=(out[i]-y)*.55;out[i]=y;if(i>relStart)out[i]*=Math.max(0,1-(i-relStart)/rel)}
+ }else out=_rc(midis,L,tb);
+ const d=Math.floor(SR2*.27);for(let i=out.length-1;i>=d;i--)out[i]+=out[i-d]*.2;
+ let mx=0;for(let i=0;i<out.length;i++)mx=Math.max(mx,Math.abs(out[i]));const sc=mx>.95?.95/mx:(tb==='dedilhado'&&mx>0?.8/mx:1);if(sc!==1)for(let i=0;i<out.length;i++)out[i]*=sc;
+ for(let i=Math.max(0,out.length-600);i<out.length;i++)out[i]*=(out.length-i)/600;return out};
+{const _st=strum;strum=function(name,beatSec,strong){if(timbre!=='dedilhado')return _st(name,beatSec,strong);if(!somOn)return;const c=getChord(name,beatSec,strong);if(!c)return;
+ if(!htmlSnd&&ctx()&&actx.state==='running'){if(!c.buf){c.buf=actx.createBuffer(1,c.pcm.length,SR2);c.buf.getChannelData(0).set(c.pcm)}const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=.9;s.buffer=c.buf;s.connect(g).connect(actx.destination);s.start();return}
+ if(!c.url)c.url=pcmWav(c.pcm);playURL(c.url)}}
+{const _pw=prewarm;prewarm=function(){if(timbre!=='dedilhado')return _pw();try{const bs=60/songs[cur].bpm;seq().forEach(x=>{if(!x.first)return;const c=getChord(x.c,bs,x.n);if(c&&htmlSnd&&!c.url){c.url=pcmWav(c.pcm);const l=AEL[c.url]=[0,1].map(()=>{const a=new Audio(c.url);a.preload='auto';a.setAttribute('playsinline','');a.load();return a});l.i=0}})}catch(e){}}}
+{const sm=$('somMenu');if(sm&&!sm.querySelector('[data-t="dedilhado"]')){const off=sm.querySelector('[data-t="off"]');const b=document.createElement('button');b.dataset.t='dedilhado';b.textContent='Violão dedilhado';sm.insertBefore(b,off);const any=sm.querySelector('[data-t="violao"]');if(any&&any.onclick)b.onclick=any.onclick}}
 
 show("home");render();show("home");["spIn","spNew"].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById("splash").classList.add("out");maybeTour()});
 }
@@ -2030,5 +2085,13 @@ div.banner2.lc:not(.lcap) b{font-size:clamp(20px,5.9vw,26px)!important;line-heig
 </style>
 <style id="gdfix">#sheet .ly:empty[data-ph]:not([data-ph="letra"]){display:block!important;min-height:0;height:20px;position:relative;z-index:3;overflow:visible}
 #sheet .ly:empty[data-ph]:not([data-ph="letra"])::before{position:absolute;left:0;top:2px;white-space:nowrap;font-size:13px;font-style:italic;font-weight:600;color:#2f6bff;background:#eaf0ff;border-radius:99px;padding:2px 10px}
-</style></body>
+</style><style id="dropblue">#drop.drop{background:linear-gradient(135deg,#3b7bff,#1d4fd1)!important;border:2px dashed #ffffff80!important;color:#fff!important;box-shadow:0 10px 26px #2f6bff40}
+#drop.drop b{color:#fff!important}#drop.drop span{color:#dce6ff!important}#drop.drop svg{stroke:#fff!important}
+#drop.drop.over{background:linear-gradient(135deg,#2f6bff,#173fb0)!important;border-color:#fff!important}
+#upSeg.seg{gap:10px!important;border-bottom:0!important}
+#upSeg.seg button{background:#fff!important;border-radius:16px!important;border:2px solid transparent!important;box-shadow:0 4px 14px #1d2b5512!important;padding:12px 8px!important;margin-bottom:0}
+#upSeg.seg button.on{border-color:var(--blue)!important}
+#upSeg.seg button{opacity:1!important;filter:none!important}#upSeg.seg button:not(.on) b{color:#121a33!important}
+.spcov span{width:18px!important;height:18px!important;right:5px!important;bottom:5px!important;line-height:0}.spcov span svg{width:18px!important;height:18px!important;max-width:18px!important;max-height:18px!important}
+#sheet .ly:empty[data-ph]:not([data-ph="letra"]){z-index:1!important}#vCifra .tools{z-index:40!important}</style></body>
 </html>
