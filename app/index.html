@@ -967,7 +967,7 @@ function tick(){const q=seq();pos++;if(pos>=q.length){if(loopOn)pos=0;else{const
  if(loopOn&&pos>0&&q[pos].si!==q[pos-1].si){pos=q.findIndex(x=>x.si===q[pos-1].si)}
  const st=q[pos],sec=songs[cur].secs[st.si];paint();click(st.b===0);if(st.first)strum(st.c,60/songs[cur].bpm,st.n)}
 function setIco(){document.body.classList.toggle('playing',playing);document.body.style.setProperty('--beat',(60/songs[cur].bpm)+'s');const p=playing?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4l13 8-13 8z"/>';$('pIco').innerHTML=p;$('bigPlay').firstElementChild.innerHTML=p;$('play').setAttribute('aria-label',playing?'Pausar':'Tocar');$('kIco').innerHTML=p;$('kPlay').setAttribute('aria-label',playing?'Pausar':'Tocar')}
-function start(){if(playing)return;ctx();playing=true;if(pos===null||pos>=seq().length)pos=-1;setIco();tick();timer=setInterval(tick,60000/songs[cur].bpm)}
+function start(){if(playing)return;ctx();playing=true;if(pos===null||pos>=seq().length)pos=-1;setIco();let tN=performance.now();const lp=()=>{if(!playing)return;tick();tN+=60000/songs[cur].bpm;const nw=performance.now();if(tN<nw-200)tN=nw;timer=setTimeout(lp,Math.max(0,tN-nw))};lp()}
 function pause(){playing=false;clearInterval(timer);setIco()}
 function stop(){pause();pos=null;paint();$('fWhere').textContent='Parado';time()}
 function toggle(){if(view!=='cifra'&&!playing)show('cifra');playing?pause():start()}
@@ -1954,6 +1954,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('#jv [data-i]');i
 #upSeg.seg button b{font-size:15px;display:block}#upSeg.seg button small{font-size:12px;color:#8a95ad!important;display:block;margin-top:2px}
 #upSeg.seg button.on{color:var(--blue)!important;border-bottom-color:var(--blue)!important}#upSeg.seg button.on small{color:#5a6480!important}
 .drophint{margin:14px 0 8px;font-size:14px;color:#2a3042;line-height:1.4}.drophint b{color:var(--blue)}`;document.head.appendChild(st)}
+/* player embaixo com barra de tempo, dentro da cifra (celular) */
+{const f=document.querySelector('footer');const mp=document.createElement('div');mp.id='mprog';mp.innerHTML='<span id="mt0">0:00</span><div class="mtrack"><i id="mbar"></i></div><span id="mt1">0:00</span>';f.appendChild(mp);
+ mp.querySelector('.mtrack').onclick=e=>{const r=e.currentTarget.getBoundingClientRect(),q=seq(),k=Math.max(0,Math.min(q.length-1,Math.floor((e.clientX-r.left)/r.width*q.length)));pos=k-(playing?1:0);if(!playing){pos=k;paint()}time()}}
+{const _t=time;time=function(){_t();try{$('mt0').textContent=$('t0').textContent;$('mt1').textContent=$('t1').textContent;$('mbar').style.width=$('pbar').style.width}catch(e){}}}
+{const _s=show;show=function(v,...a){const r=_s(v,...a);document.body.classList.toggle('incifra',view==='cifra');try{time()}catch(e){}return r}}
+{const st=document.createElement('style');st.textContent=`#mprog{display:none}
+@media (max-width:760px){body.incifra #mprog{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:#8a95ad;font-variant-numeric:tabular-nums;margin-top:-2px}
+#mprog .mtrack{flex:1;height:5px;background:#e1e7f2;border-radius:99px;overflow:hidden;cursor:pointer}
+#mprog .mtrack i{display:block;height:4px;background:var(--blue);border-radius:99px;transition:width .25s linear}}`;document.head.appendChild(st)}
+
 show("home");render();show("home");["spIn","spNew"].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById("splash").classList.add("out");maybeTour()});
 }
 </script>
