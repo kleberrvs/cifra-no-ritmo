@@ -967,7 +967,7 @@ function tick(){const q=seq();pos++;if(pos>=q.length){if(loopOn)pos=0;else{const
  if(loopOn&&pos>0&&q[pos].si!==q[pos-1].si){pos=q.findIndex(x=>x.si===q[pos-1].si)}
  const st=q[pos],sec=songs[cur].secs[st.si];paint();click(st.b===0);if(st.first)strum(st.c,60/songs[cur].bpm,st.n)}
 function setIco(){document.body.classList.toggle('playing',playing);document.body.style.setProperty('--beat',(60/songs[cur].bpm)+'s');const p=playing?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4l13 8-13 8z"/>';$('pIco').innerHTML=p;$('bigPlay').firstElementChild.innerHTML=p;$('play').setAttribute('aria-label',playing?'Pausar':'Tocar');$('kIco').innerHTML=p;$('kPlay').setAttribute('aria-label',playing?'Pausar':'Tocar')}
-function start(){if(playing)return;ctx();playing=true;if(pos===null||pos>=seq().length)pos=-1;setIco();let tN=performance.now(),aT=null;const lp=()=>{if(!playing)return;const useA=window.waOK&&waOK();if(useA){if(aT==null||aT<actx.currentTime+.01)aT=actx.currentTime+.08;SCHED_T=aT;PAINT_DELAY=Math.max(0,(aT-actx.currentTime)*1000)}else{aT=null;SCHED_T=null;PAINT_DELAY=0}try{tick()}finally{SCHED_T=null;PAINT_DELAY=0}const bs=60/songs[cur].bpm;if(useA){aT+=bs;timer=setTimeout(lp,Math.max(0,(aT-actx.currentTime)*1000-160))}else{tN+=bs*1000;const nw=performance.now();if(tN<nw-200)tN=nw;timer=setTimeout(lp,Math.max(0,tN-nw))}};lp()}
+function start(){if(playing)return;ctx();playing=true;if(pos===null||pos>=seq().length)pos=-1;setIco();let tN=performance.now(),aT=null;const lp=()=>{if(!playing)return;const useA=window.waOK&&waOK();if(useA){if(aT==null||aT<actx.currentTime+.01)aT=actx.currentTime+.08;SCHED_T=aT;PAINT_DELAY=Math.max(0,(aT-actx.currentTime)*1000)}else{aT=null;SCHED_T=null;PAINT_DELAY=0}try{tick()}finally{SCHED_T=null;PAINT_DELAY=0}const bs=60/songs[cur].bpm;if(useA){aT+=bs;timer=setTimeout(lp,Math.max(0,(aT-actx.currentTime)*1000-400))}else{tN+=bs*1000;const nw=performance.now();if(tN<nw-200)tN=nw;timer=setTimeout(lp,Math.max(0,tN-nw))}};lp()}
 function pause(){playing=false;clearInterval(timer);setIco()}
 function stop(){pause();pos=null;paint();$('fWhere').textContent='Parado';time()}
 function toggle(){if(view!=='cifra'&&!playing)show('cifra');playing?pause():start()}
@@ -2135,5 +2135,10 @@ div.banner2.lc:not(.lcap) b{font-size:clamp(20px,5.9vw,26px)!important;line-heig
 #upSeg.seg button.on{border-color:var(--blue)!important}
 #upSeg.seg button{opacity:1!important;filter:none!important}#upSeg.seg button:not(.on) b{color:#121a33!important}
 .spcov span{width:18px!important;height:18px!important;right:5px!important;bottom:5px!important;line-height:0}.spcov span svg{width:18px!important;height:18px!important;max-width:18px!important;max-height:18px!important}
-#sheet .ly:empty[data-ph]:not([data-ph="letra"]){z-index:1!important}#vCifra .tools{z-index:40!important}</style></body>
+#sheet .ly:empty[data-ph]:not([data-ph="letra"]){z-index:1!important}#vCifra .tools{z-index:40!important}</style><style id="nox">html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;overscroll-behavior-x:none}
+body{touch-action:pan-y pinch-zoom;position:relative}
+main,section,.banner2,.hb{max-width:100%}
+.banner2,.hb{overflow:hidden}
+img,svg,video,iframe{max-width:100%}</style>
+</body>
 </html>
