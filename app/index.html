@@ -2010,7 +2010,7 @@ const _rc=renderChord;renderChord=function(midis,L,tb){let out;
   midis.forEach((m,k)=>ksNote(440*2**((m-69)/12),n,Math.floor(k*.024*SR2),k===0?.5:.36,out));
   let y=0;for(let i=0;i<n;i++){y+=(out[i]-y)*.55;out[i]=y;if(i>relStart)out[i]*=Math.max(0,1-(i-relStart)/rel)}
  }else out=_rc(midis,L,tb);
- const d=Math.floor(SR2*.27);for(let i=out.length-1;i>=d;i--)out[i]+=out[i-d]*.2;
+ {const n=out.length,dry=out.slice(),C=[.0297,.0371,.0411,.0437].map(x=>Math.floor(SR2*x));for(const d of C){const b=new Float32Array(n);for(let i=0;i<n;i++){b[i]=dry[i]+(i>=d?b[i-d]*.72:0)}for(let i=0;i<n;i++)out[i]+=b[i]*.045}}
  let mx=0;for(let i=0;i<out.length;i++)mx=Math.max(mx,Math.abs(out[i]));const sc=mx>.95?.95/mx:(tb==='dedilhado'&&mx>0?.8/mx:1);if(sc!==1)for(let i=0;i<out.length;i++)out[i]*=sc;
  for(let i=Math.max(0,out.length-600);i<out.length;i++)out[i]*=(out.length-i)/600;return out};
 {const _st=strum;strum=function(name,beatSec,strong){if(timbre!=='dedilhado')return _st(name,beatSec,strong);if(!somOn)return;const c=getChord(name,beatSec,strong);if(!c)return;
@@ -2019,7 +2019,38 @@ const _rc=renderChord;renderChord=function(midis,L,tb){let out;
 {const _pw=prewarm;prewarm=function(){if(timbre!=='dedilhado')return _pw();try{const bs=60/songs[cur].bpm;seq().forEach(x=>{if(!x.first)return;const c=getChord(x.c,bs,x.n);if(c&&htmlSnd&&!c.url){c.url=pcmWav(c.pcm);const l=AEL[c.url]=[0,1].map(()=>{const a=new Audio(c.url);a.preload='auto';a.setAttribute('playsinline','');a.load();return a});l.i=0}})}catch(e){}}}
 {const sm=$('somMenu');if(sm&&!sm.querySelector('[data-t="dedilhado"]')){const off=sm.querySelector('[data-t="off"]');const b=document.createElement('button');b.dataset.t='dedilhado';b.textContent='Violão dedilhado';sm.insertBefore(b,off);const any=sm.querySelector('[data-t="violao"]');if(any&&any.onclick)b.onclick=any.onclick}}
 
-show("home");render();show("home");["spIn","spNew"].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById("splash").classList.add("out");maybeTour()});
+/* tocar a partir do compasso escolhido */
+let SELK=null;
+function selBar(si,mi){const q=seq();const k=q.findIndex(x=>x.si===si&&x.mi===mi);if(k<0)return;document.querySelectorAll('#sheet .bar.sel').forEach(e=>e.classList.remove('sel'));
+ if(playing){pos=k-1;return}pos=null;SELK=k;paint();const el=$('b'+si+'_'+mi);if(el)el.classList.add('sel');try{$('mt0').textContent=fmt(k*60/songs[cur].bpm);$('mbar').style.width=(k/q.length*100)+'%'}catch(e){}toast('Toque no play para começar deste compasso')}
+$('sheet').addEventListener('click',e=>{if(!$('edBar').classList.contains('hide'))return;if(e.target.closest('.ch b,[contenteditable],button,a'))return;const bar=e.target.closest('.bar[id^="b"]');if(!bar)return;const m=bar.id.match(/^b(\d+)_(\d+)$/);if(!m)return;selBar(+m[1],+m[2])});
+{const _st=start;start=function(){if(SELK!=null&&!playing){const k=SELK;SELK=null;document.querySelectorAll('#sheet .bar.sel').forEach(e=>e.classList.remove('sel'));pos=k-1;return _st.apply(this,arguments)}return _st.apply(this,arguments)}}
+{const _o=openSong;openSong=function(...a){SELK=null;return _o(...a)}}
+{const st=document.createElement('style');st.textContent='#sheet .bar{cursor:pointer}#sheet .bar.sel{background:#2f6bff1f;box-shadow:inset 0 0 0 2px #2f6bff;border-radius:6px}';document.head.appendChild(st)}
+/* player só dentro da cifra: ao sair, para */
+{const _s=show;show=function(v,...a){if(v!=='cifra'&&view==='cifra'){try{if(playing||pos!=null)stop()}catch(e){}}const r=_s(v,...a);document.body.classList.toggle('incifra',view==='cifra');return r}}
+{const st=document.createElement('style');st.textContent='body:not(.incifra) footer{display:none!important}';document.head.appendChild(st)}
+/* CAGED completo: mais tipos */
+Object.assign(CAGED,{
+ '6':{C:[1,[-99,0,-1,-1,-2,-3]],A:[1,[-99,0,2,2,2,2]],G:[0,[0,-1,-3,-3,-3,-3]],E:[0,[0,2,2,1,2,0]],D:[2,[-99,-99,0,2,0,2]]},
+ 'm6':{C:[1,[-99,0,-2,-1,-2,-99]],A:[1,[-99,0,2,2,1,2]],G:[0,[0,-2,-3,-3,0,-3]],E:[0,[0,2,2,0,2,0]],D:[2,[-99,-99,0,2,0,1]]},
+ '9':{C:[1,[-99,0,-1,-3,0,-3]],A:[1,[-99,0,2,4,2,0]],G:[0,[0,-3,-3,-1,-3,0]],E:[0,[0,2,4,1,0,0]],D:[2,[-99,-99,0,2,3,0]]},
+ 'sus4':{C:[1,[-99,0,0,-3,-2,-2]],A:[1,[-99,0,2,2,3,0]],G:[0,[0,0,-3,-3,-2,0]],E:[0,[0,2,2,2,0,0]],D:[2,[-99,-99,0,2,3,3]]},
+ 'dim':{A:[1,[-99,0,1,2,1,-99]],E:[0,[0,1,2,0,-99,-99]],D:[2,[-99,-99,0,1,3,1]]},
+ '+':{C:[1,[-99,0,-1,-2,-2,-3]],A:[1,[-99,0,3,2,2,1]],G:[0,[0,-1,-2,-3,-3,0]],E:[0,[0,3,2,1,1,0]],D:[2,[-99,-99,0,3,3,2]]}});
+Object.assign(CAGED.m7,{C:[1,[-99,0,-2,0,1,-99]],G:[0,[0,-99,0,0,0,-99]]});
+{const _q=chordQual;const EX={'0,4,7,9':'6','0,3,7,9':'m6','0,4,7,14':'9','0,3,6':'dim','0,4,8':'+','0,5,7':'sus4'};chordQual=function(n){const k=n.iv.join(',');return k in EX?EX[k]:_q(n)}}
+tabUI=(function(){const old=tabUI;return function(){old();if(tabT<0||tabI!=='violao')return;const nm=TAB_N[tabN]+TAB_T[tabT][0];
+ const cg=cagedList(nm);const more=chordShapes(nm).filter(x=>!cg.some(c=>c.v.join()===x.v.join()));
+ const card=(x,lab)=>`<button class="tabc" data-c="${esc(nm)}"><b>${esc(nm)}</b><small class="tabf">${lab}</small><div class="tabd">${guitarSVG(nm,x)}</div></button>`;
+ const pos=x=>x.mx<=4&&x.v.includes(0)?'posição aberta':(x.mn||1)+'ª casa';
+ let h='';if(cg.length)h+=`<p class="tabsec">Formas CAGED</p>`+cg.map(x=>card(x,'Forma de '+x.k+' · '+pos(x))).join('');
+ if(more.length)h+=`<p class="tabsec">Outras posições</p>`+more.slice(0,4).map((x,i)=>card(x,pos(x))).join('');
+ if(!h)h=card(null,'');$('tabG').innerHTML=h;
+ $('tabG').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{CHP_T=tabI;chpTab(b.dataset.c)})}})();
+{const st=document.createElement('style');st.textContent='.tabsec{grid-column:1/-1;margin:6px 2px -2px;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#5a6480}';document.head.appendChild(st)}
+
+show("home");render();show("home");document.body.classList.toggle('incifra',view==='cifra');["spIn","spNew"].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById("splash").classList.add("out");maybeTour()});
 }
 </script>
 <style id="fix2">
