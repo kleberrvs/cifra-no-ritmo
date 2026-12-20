@@ -967,7 +967,7 @@ function tick(){const q=seq();pos++;if(pos>=q.length){if(loopOn)pos=0;else{const
  if(loopOn&&pos>0&&q[pos].si!==q[pos-1].si){pos=q.findIndex(x=>x.si===q[pos-1].si)}
  const st=q[pos],sec=songs[cur].secs[st.si];paint();click(st.b===0);if(st.first)strum(st.c,60/songs[cur].bpm,st.n)}
 function setIco(){document.body.classList.toggle('playing',playing);document.body.style.setProperty('--beat',(60/songs[cur].bpm)+'s');const p=playing?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4l13 8-13 8z"/>';$('pIco').innerHTML=p;$('bigPlay').firstElementChild.innerHTML=p;$('play').setAttribute('aria-label',playing?'Pausar':'Tocar');$('kIco').innerHTML=p;$('kPlay').setAttribute('aria-label',playing?'Pausar':'Tocar')}
-function start(){if(playing)return;ctx();playing=true;if(pos===null||pos>=seq().length)pos=-1;setIco();let tN=performance.now();const lp=()=>{if(!playing)return;tick();tN+=60000/songs[cur].bpm;const nw=performance.now();if(tN<nw-200)tN=nw;timer=setTimeout(lp,Math.max(0,tN-nw))};lp()}
+function start(){if(playing)return;ctx();playing=true;if(pos===null||pos>=seq().length)pos=-1;setIco();let tN=performance.now(),aT=null;const lp=()=>{if(!playing)return;const useA=window.waOK&&waOK();if(useA){if(aT==null||aT<actx.currentTime+.01)aT=actx.currentTime+.08;SCHED_T=aT;PAINT_DELAY=Math.max(0,(aT-actx.currentTime)*1000)}else{aT=null;SCHED_T=null;PAINT_DELAY=0}try{tick()}finally{SCHED_T=null;PAINT_DELAY=0}const bs=60/songs[cur].bpm;if(useA){aT+=bs;timer=setTimeout(lp,Math.max(0,(aT-actx.currentTime)*1000-160))}else{tN+=bs*1000;const nw=performance.now();if(tN<nw-200)tN=nw;timer=setTimeout(lp,Math.max(0,tN-nw))}};lp()}
 function pause(){playing=false;clearInterval(timer);setIco()}
 function stop(){pause();pos=null;paint();$('fWhere').textContent='Parado';time()}
 function toggle(){if(view!=='cifra'&&!playing)show('cifra');playing?pause():start()}
@@ -1327,7 +1327,7 @@ $('sndOn').addEventListener('click',testSom);
 
 /* som por elemento de audio (funciona no iPhone em silencioso e onde o Web Audio fica bloqueado) */
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-let htmlSnd=IOS;const WAVC={};
+let htmlSnd=IOS&&!('audioSession' in navigator);const WAVC={};
 function wavURL(freqs,dur,kind){const sr=22050,n=Math.floor(sr*dur),b=new ArrayBuffer(44+n*2),v=new DataView(b);
  const w=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i))};
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
@@ -2050,6 +2050,12 @@ tabUI=(function(){const old=tabUI;return function(){old();if(tabT<0||tabI!=='vio
  $('tabG').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{CHP_T=tabI;chpTab(b.dataset.c)})}})();
 {const st=document.createElement('style');st.textContent='.tabsec{grid-column:1/-1;margin:6px 2px -2px;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#5a6480}';document.head.appendChild(st)}
 
+/* metrônomo e acordes no relógio do áudio (agendados com antecedência) */
+var SCHED_T=null,PAINT_DELAY=0;
+window.waOK=()=>!htmlSnd&&typeof actx!=='undefined'&&actx&&actx.state==='running';
+{const _p=paint;paint=function(){if(PAINT_DELAY>4){const d=PAINT_DELAY;setTimeout(()=>{if(playing)_p()},d);return}return _p()}}
+{const _c=click;click=function(strong){if(SCHED_T!=null&&waOK()){if(!metroOn)return;const t=SCHED_T,o=actx.createOscillator(),g=actx.createGain();o.frequency.value=strong?1600:1050;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.06);return}return _c(strong)}}
+{const _s=strum;strum=function(name,beatSec,strong){if(SCHED_T!=null&&waOK()&&somOn&&(sfReady||timbre==='dedilhado')){const c=getChord(name,beatSec,strong);if(!c)return;if(!c.buf){c.buf=actx.createBuffer(1,c.pcm.length,SR2);c.buf.getChannelData(0).set(c.pcm)}const src=actx.createBufferSource(),g=actx.createGain();g.gain.value=.9;src.buffer=c.buf;src.connect(g).connect(actx.destination);src.start(SCHED_T);return}return _s(name,beatSec,strong)}}
 show("home");render();show("home");document.body.classList.toggle('incifra',view==='cifra');["spIn","spNew"].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById("splash").classList.add("out");maybeTour()});
 }
 </script>
