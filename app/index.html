@@ -1460,7 +1460,7 @@ const _gv0=guitarVoicing;guitarVoicing=function(name){const n=notesOf(name);if(!
 
 /* iPhone: tocar acordes novos depois de mudar tom/BPM com a música andando */
 const UNL=[0,1,2].map(()=>{const a=new Audio();a.setAttribute('playsinline','');a.preload='auto';return a});UNL.i=0;
-function primeEl(a){if(a._pr)return;try{a.muted=true;const q=a.play();const ok=()=>{try{a.pause();a.currentTime=0}catch(e){}a.muted=false;a._pr=true};if(q&&q.then)q.then(ok).catch(()=>{a.muted=false});else ok()}catch(e){a.muted=false}}
+function primeEl(a){if(a._pr||!a.paused)return;try{a.muted=true;const q=a.play();const ok=()=>{try{a.pause();a.currentTime=0}catch(e){}a.muted=false;a._pr=true};if(q&&q.then)q.then(ok).catch(()=>{a.muted=false});else ok()}catch(e){a.muted=false}}
 function primeAll(){if(!htmlSnd)return;if(!UNL[0].src&&typeof _keep!=='undefined'&&_keep&&_keep.src)UNL.forEach(a=>{a.src=_keep.src});UNL.forEach(primeEl);Object.values(AEL).forEach(l=>Array.isArray(l)&&l.forEach(primeEl))}
 const _playURLx=playURL;playURL=function(u){const L=AEL[u];if(L&&L.every(a=>a._pr))return _playURLx(u);const a=UNL[UNL.i];UNL.i=(UNL.i+1)%UNL.length;try{a.pause()}catch(e){}a.muted=false;a.src=u;const q=a.play();if(q&&q.catch)q.catch(()=>{sndBlocked()})};
 function refreshSnd(){if(htmlSnd){try{keepAlive()}catch(e){}prewarm();primeAll()}}
