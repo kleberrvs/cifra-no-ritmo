@@ -1612,15 +1612,15 @@ const _chpOpen0=chpOpen;chpOpen=function(raw){const nm=tr(raw);if(nm!==CHP_LAST)
   return {msg:(a,b)=>{if(a)$('up1t').textContent=a;if(b)$('up1s').textContent=b},end:()=>{stop=true;clearInterval(t);$('up1i').style.width='100%';$('up1p').textContent='100%';setTimeout(()=>st.classList.add('hide'),250)},fail:()=>{stop=true;clearInterval(t);st.classList.add('hide')}}}
  async function fromServer(file,url){if(file.size>25*1024*1024){toast('O arquivo passa de 25 MB. Envie uma versão menor.');reset();return}
   $('fname').textContent=file.name;const L=loaderLive('Enviando a música');
-  const err=async r=>{let d='';try{d=(await r.json()).detail||''}catch(e){}return d||({400:'Não consegui ler esse áudio.',413:'O arquivo é grande demais (até 25 MB e 10 minutos).',429:'Você chegou ao limite de 10 envios por hoje.'}[r.status]||'Não consegui enviar agora. Tente de novo.')};
-  let id;try{const r=await fetch(url+'/cifra',{method:'POST',headers:{'Content-Type':file.type||'application/octet-stream','X-Nome':encodeURIComponent(file.name)},body:file});
-   if(!r.ok){L.fail();toast(await err(r));reset();return}id=(await r.json()).id}catch(e){L.fail();toast('Sem conexão com o servidor. Tente de novo.');reset();return}
+  const err=async r=>{let d='';try{d=(await r.json()).detail||''}catch(e){}return d||({400:'Não consegui ler esse áudio.',413:'O arquivo é grande demais (até 25 MB e 10 minutos).'}[r.status]||STOP)};
+  const STOP='O envio está parado no momento. Tente de novo mais tarde.';let id;try{const r=await fetch(url+'/cifra',{method:'POST',headers:{'Content-Type':file.type||'application/octet-stream','X-Nome':encodeURIComponent(file.name)},body:file});
+   if(!r.ok){L.fail();toast(await err(r));reset();return}id=(await r.json()).id;if(!id)throw 0}catch(e){L.fail();toast(STOP);reset();return}
   L.msg('Analisando a música','Leva cerca de 1 minuto (no máximo 2). Deixe esta tela aberta.');
   const t0=Date.now();const poll=async()=>{try{const r=await fetch(url+'/cifra/'+encodeURIComponent(id));if(!r.ok){L.fail();toast(await err(r));reset();return}
     const o=await r.json();if(o.estado==='pronta'&&o.cifra){L.end();setTimeout(()=>{try{const s=impNorm(o.cifra);s.g='Minhas músicas';s.mine=1;songs.push(s);try{localStorage.setItem(NEW_KEY,JSON.stringify(songs.filter(x=>x.mine)))}catch(e){}PLAN.ups++;savePlan();created(songs.length-1)}catch(e){toast('A cifra veio num formato que não reconheci.');reset()}},300);return}
     if(o.estado==='erro'){L.fail();toast(o.motivo||'Não consegui fazer a cifra dessa música.');reset();return}
-    if(Date.now()-t0>15*60*1000){L.fail();toast('Está demorando mais que o normal. Tente de novo mais tarde.');reset();return}
-    setTimeout(poll,3000)}catch(e){setTimeout(poll,3000)}};setTimeout(poll,3000)}
+    if(Date.now()-t0>5*60*1000){L.fail();toast(STOP);reset();return}
+    nf=0;setTimeout(poll,3000)}catch(e){if(++nf>=3){L.fail();toast(STOP);reset();return}setTimeout(poll,3000)}};let nf=0;setTimeout(poll,3000)}
  function fromAudio(file){const _u=apiUrl();if(_u&&isPro()){fromServer(file,_u);return}if(!isPro()){paywall('up');return}if(PLAN.ups>=5){toast('Você já usou os 5 envios do mês');return}PLAN.ups++;savePlan();$('fname').textContent=file.name;
   loader('Analisando a música',()=>{$('kpis').innerHTML='';row(true);$('addSec').textContent='Enviar o .json do motor';$('redo').textContent='Fechar';
    $('draft').innerHTML=`<h2>Simulação <span class="tag">versão de teste</span></h2><p class="upmsg">Nesta versão o áudio ainda não é analisado, então nenhum acorde foi inventado para "${esc(file.name.replace(/\.[^.]+$/,''))}". Quando o motor estiver ligado ao app, a música inteira vira uma cifra nova, já separada em partes. Por enquanto, gere a cifra no motor do computador e envie aqui o arquivo .json.</p>`;$('result').classList.remove('hide')})}
