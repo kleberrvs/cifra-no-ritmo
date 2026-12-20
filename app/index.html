@@ -616,7 +616,7 @@ div.banner2.lc b{font-size:clamp(17px,4.7vw,30px)!important}
     <div class="lhero"><div class="tic" data-p="sabmic"></div><div><h1>Aprender</h1><p class="sub">Aulas curtas para ler a cifra no ritmo. Cada aula tem um vídeo e um exercício numa música do app.</p>
     <div class="lprog"><div class="lbar"><i id="lBar"></i></div><span id="lTxt"></span></div></div></div>
     <div class="jorn" id="jorn"><div class="jh"><b>Comece por aqui</b><span id="jCount">0 de 4</span></div><div class="jbar"><i id="jBar"></i></div><div class="jsteps" id="jSteps"></div></div>
-    <ol class="llist" id="lList"></ol>
+    <h3 class="lh3">Aulas <span id="lH3n"></span></h3><ol class="llist" id="lList"></ol>
     <p class="note">Os vídeos são de exemplo. É só trocar pelos seus quando gravar as aulas.</p>
   </section>
   <section id="vAula" class="pad hide">
@@ -1713,7 +1713,7 @@ $('aBack').onclick=()=>show('learn');$('tBack').onclick=()=>show('home');
 .mout .mic{background:#fdeceb;color:#d14343}.mout b{color:#d14343}
 .tdet{margin-top:22px;background:#fff;border-radius:18px;padding:12px 14px}.tdet summary{cursor:pointer;font-weight:800;list-style:none}.tdet summary::-webkit-details-marker{display:none}
 .pf{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#5a6480;margin-bottom:10px}.pf input{font:inherit;font-size:15px;border:1.5px solid #dbe2ef;border-radius:10px;padding:10px;color:#121a33}
-html,body{height:100%;height:100dvh}.app{height:100%;height:100dvh}
+html,body{height:calc(100vh / .86);height:calc(100dvh / .86)}.app{height:100%}
 .tabs{padding-bottom:env(safe-area-inset-bottom)}`;document.head.appendChild(st)})();
 
 (function(){const CH='<svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';const _pu=planUI;planUI=function(){_pu.apply(this,arguments);const b=$('aSee');if(b&&!b.querySelector('.mt')){const t=b.textContent.trim()||'Ver planos';b.innerHTML=`<span class="mic">◆</span><span class="mt"><b>${esc(t)}</b></span>${CH}`}};planUI()})();
@@ -1755,6 +1755,23 @@ html,body{height:100%;height:100dvh}.app{height:100%;height:100dvh}
 #crBar button{border:0;background:var(--blue);color:#fff;font:inherit;font-weight:800;font-size:15px;border-radius:12px;padding:12px 16px;cursor:pointer;white-space:nowrap}#crBar button.dim{opacity:.6}
 body.edm #vCifra .tools{position:static!important}body.edm #sheet{padding-bottom:90px}
 @media(min-width:761px){#crBar{left:auto;right:24px;bottom:110px;max-width:460px}}`;document.head.appendChild(st)})();
+
+/* Aprender: passos em azul, aulas em branco com "Aula N" */
+(function(){const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',OK='<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
+ const _j=jUI;jUI=function(){_j.apply(this,arguments);$('jSteps').querySelectorAll('.jst .n').forEach(n=>{const d=n.closest('.jst').classList.contains('done');n.innerHTML=d?OK:''})};
+ const _l=learnList;learnList=function(){_l.apply(this,arguments);$('lH3n').textContent=AULAS.length+' aulas';
+  $('lList').querySelectorAll('li').forEach((li,i)=>{const n=li.querySelector('.n'),ok=li.classList.contains('ok');if(n)n.innerHTML=ok?OK:PLAY;const b=li.querySelector('b');if(b&&!li.querySelector('.anum')){const t=document.createElement('span');t.className='anum';t.textContent='Aula '+(i+1)+(ok?' · feita':'');b.before(t)}})};
+ const st=document.createElement('style');st.textContent=`
+.jorn{background:linear-gradient(135deg,#2f6bff,#1d3fb8)!important;border:0!important;color:#fff}
+.jorn .jh b{color:#fff}.jorn .jh span{color:#dbe6ff}
+.jorn .jbar{background:#ffffff33}.jorn .jbar i{background:#fff}
+.jorn .jst{background:#ffffff1f;color:#fff}.jorn .jst small{color:#dbe6ff}.jorn .jst b{color:#fff}
+.jorn .jst .n{background:transparent;border:2px solid #ffffffb3}.jorn .jst .n svg{width:16px;height:16px;fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.jorn .jst.done .n{background:#fff;border-color:#fff}.jorn .jst.done b{color:#dbe6ff}
+.lh3{display:flex;align-items:baseline;justify-content:space-between;margin:22px 2px 0}.lh3 span{font-size:13px;color:var(--mute);font-weight:700}
+.llist button{background:#fff!important;border:0!important}
+.llist .n svg{width:16px;height:16px;fill:currentColor}.llist .ok .n svg{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.llist .anum{display:block;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--blue);margin-bottom:1px}`;document.head.appendChild(st);jUI();learnList()})();
 show("home");render();show("home");["spIn","spNew"].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById("splash").classList.add("out");maybeTour()});
 }
 </script>
@@ -1808,6 +1825,9 @@ div.banner2.lc:not(.lcap){grid-template-columns:minmax(0,520px) 300px!important;
 @media(min-width:761px){#pacM{align-items:center}#pacM .pbox{border-radius:20px}}
 </style>
 <style id="fix3">
+@media(max-width:379px){div.banner2.lc:not(.lcap){grid-template-columns:minmax(0,1fr) 105px!important}div.banner2.lc:not(.lcap) b{font-size:19px!important}div.banner2.lc:not(.lcap) .tic img{height:auto!important;width:100%!important}}
+div.banner2.lc:not(.lcap) b{font-size:clamp(20px,5.9vw,26px)!important;line-height:1.12!important}
+@media(min-width:761px){div.banner2.lc:not(.lcap) b{font-size:clamp(28px,3.2vw,40px)!important}}
 #sheet .ch.split{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:0!important}
 #sheet .ch.split>div{flex:1 1 0;min-width:0}
 #sheet .ch.split div+div{border-top:0!important;padding-top:0!important;border-left:1.5px dashed #b9c2d6!important;padding-left:5px!important;margin-left:4px}
