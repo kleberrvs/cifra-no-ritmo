@@ -1432,10 +1432,14 @@ function guitarSVG(name,gg){const g=gg||guitarVoicing(name);if(!g)return '<p cla
  if(g.barre){const r=g.barre.fret-base,y=y0+r*dy+dy/2;o+=`<rect x="${x0+g.barre.from*dx-11}" y="${y-11}" width="${(5-g.barre.from)*dx+22}" height="22" rx="11" fill="#2f6bff"/>`}
  v.forEach((f,s)=>{if(f>0&&!(g.barre&&f===g.barre.fret&&s>=g.barre.from)){const y=y0+(f-base)*dy+dy/2;o+=`<circle cx="${x0+s*dx}" cy="${y}" r="11" fill="#2f6bff"/>`}});
  return o+'</svg>'}
-function keysSVG(name){const n=notesOf(name);if(!n)return '';const set=new Set();set.add(48+n.bass);const r=60+n.root;n.iv.forEach(x=>{let m=r+x;while(m>83)m-=12;set.add(m)});
- const whites=[0,2,4,5,7,9,11],bl=[1,3,6,8,10],ww=300/14;let o=`<svg viewBox="0 0 300 120" width="100%" role="img" aria-label="Acorde ${esc(name)} no teclado">`;
- let k=0;for(let oc=0;oc<2;oc++)for(const w of whites){const m=48+12*oc+w+(oc===1&&false?0:0);const mm=oc===0?48+w:60+w;const on=set.has(mm)||set.has(mm+12)&&oc===1&&false;o+=`<rect x="${k*ww+.5}" y="0" width="${ww-1}" height="118" rx="3" fill="${set.has(mm)?'#2f6bff':'#fff'}" stroke="#c9d3e6"/>`;k++}
- for(let oc=0;oc<2;oc++)for(const b of bl){const mm=48+12*oc+b;const wi=whites.filter(w=>w<b).length+oc*7;o+=`<rect x="${wi*ww-ww*.32}" y="0" width="${ww*.64}" height="72" rx="2" fill="${set.has(mm)?'#2f6bff':'#1b2440'}"/>`}
+function keysSVG(name){const n=notesOf(name);if(!n)return '';const set=new Set();const r=48+n.root;n.iv.forEach(x=>{let m=r+(x>=12?x-12:x);while(m>71)m-=12;set.add(m)});
+ const isW=m=>[0,2,4,5,7,9,11].includes(((m%12)+12)%12);const wi=m=>{let c=0;for(let k=0;k<m;k++)if(isW(k))c++;return c};
+ const lo=Math.min(...set),hi=Math.max(...set);let a=wi(isW(lo)?lo:lo-1),b=wi(isW(hi)?hi:hi+1);const N=Math.max(9,b-a+3);const pad=N-(b-a+1);a-=Math.floor(pad/2);
+ const firstW=(()=>{let m=0,c=0;while(c<a||!isW(m)){if(isW(m))c++;m++;if(c===a&&isW(m))break}return m})();
+ const ws=[];for(let m=firstW;ws.length<N;m++)if(isW(m))ws.push(m);const ww=300/N;
+ let o=`<svg viewBox="0 0 300 120" width="100%" role="img" aria-label="Acorde ${esc(name)} no teclado">`;
+ ws.forEach((m,k)=>{o+=`<rect x="${k*ww+.5}" y="0" width="${ww-1}" height="118" rx="3" fill="${set.has(m)?'#2f6bff':'#fff'}" stroke="#c9d3e6"/>`});
+ ws.forEach((m,k)=>{if(k<N-1&&!isW(m+1)){const bm=m+1;o+=`<rect x="${(k+1)*ww-ww*.32}" y="0" width="${ww*.64}" height="72" rx="2" fill="${set.has(bm)?'#2f6bff':'#1b2440'}"/>`}});
  return o+'</svg>'}
 let CHP_T=localStorage.getItem('cnr_chp')||'violao';
 const chp=document.createElement('div');chp.id='chp';chp.className='hide';chp.setAttribute('role','dialog');document.body.appendChild(chp);
@@ -1883,7 +1887,7 @@ function songChords(s){const out=[];const add=c=>{if(typeof c!=='string')return;
  const walk=x=>{if(Array.isArray(x)){if(x.length===2&&typeof x[0]==='string'&&typeof x[1]==='number'){add(x[0]);return}x.forEach(walk)}else if(x&&typeof x==='object'){if(x.c)walk(x.c);if(x.ch)walk(x.ch)}else add(x)};
  (s.secs||[]).forEach(sec=>walk(sec.m));return out}
 function sChordsUI(){const s=songs[cur];let box=$('sChords');if(!box){box=document.createElement('div');box.id='sChords';$('sNote').before(box)}
- if(!s){box.innerHTML='';return}const raws=songChords(s);if(!raws.length){box.innerHTML='';return}const g=CHP_T!=='teclado';
+ if(!s){box.innerHTML='';return}const raws=songChords(s);if(!raws.length){box.innerHTML='';return}const g=!(timbre==='piano'||timbre==='teclado');
  box.innerHTML=`<div class="sch"><div class="schh"><b>Acordes desta música</b><span>${raws.length} acordes</span></div><div class="schg">${raws.map(r=>{const nm=tr(r);return `<button data-raw="${esc(r)}"><b>${esc(nm)}</b><div class="tabd">${g?guitarSVG(nm):keysSVG(nm)}</div></button>`}).join('')}</div><button class="schall">Ver tabelão completo ›</button></div>`;
  box.querySelectorAll('[data-raw]').forEach(b=>b.onclick=()=>chpOpen(b.dataset.raw));box.querySelector('.schall').onclick=()=>show('acordes')}
 {const _r=render;render=function(){_r.apply(this,arguments);try{sChordsUI()}catch(e){}}}
@@ -2061,6 +2065,7 @@ let _unm=null;function unmuteIOS(){if(!IOS||_unm)return;try{const n=4000,b=new A
  _unm=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));_unm.loop=true;_unm.setAttribute('playsinline','');_unm.setAttribute('x-webkit-airplay','deny');const p=_unm.play();if(p&&p.catch)p.catch(()=>{_unm=null})}catch(e){_unm=null}}
 {const _x=ctx;ctx=function(){unmuteIOS();return _x()}}
 document.addEventListener('visibilitychange',()=>{if(_unm){if(document.hidden)_unm.pause();else _unm.play().catch(()=>{})}});
+{const _sl=somLabel;somLabel=function(){_sl.apply(this,arguments);try{sChordsUI()}catch(e){}}}
 show("home");render();show("home");document.body.classList.toggle('incifra',view==='cifra');["spIn","spNew"].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById("splash").classList.add("out");maybeTour()});
 }
 </script>
