@@ -2106,6 +2106,12 @@ try{let ch=false;songs.forEach(x=>{if(x.mine&&x.imp&&!x.tidy){tidySong(x);ch=tru
  const mo=new MutationObserver(()=>{mo.disconnect();try{fix(document)}finally{mo.observe(document.body,{childList:true,subtree:true})}});mo.observe(document.body,{childList:true,subtree:true});fix(document);
  const st=document.createElement('style');st.textContent='.ncp{color:#8a94ad!important;font-style:italic;font-weight:700!important}';document.head.appendChild(st)})();
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+/* fileira MPB no início com as 3 cifras novas */
+(function(){const _l=lists;lists=function(){_l.apply(this,arguments);const g=$('grid');if(!g)return;g.querySelectorAll('[data-i]').forEach(b=>{const x=songs[+b.dataset.i];if(x&&x.rasc)b.remove()});
+ let h=$('mpbH'),w=$('mpbG');if(!w){h=document.createElement('h3');h.className='hrow';h.id='mpbH';h.textContent='MPB';w=document.createElement('div');w.className='grid';w.id='mpbG';g.after(h);h.after(w)}
+ const L=songs.map((x,i)=>[x,i]).filter(([x])=>x.rasc);h.style.display=w.style.display=L.length?'':'none';
+ w.innerHTML=L.map(([x,i])=>`<button class="card" data-i="${i}"><span class="cv">${ART(x)}<i><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg></i></span><b>${esc(x.t)}</b><small>${esc(x.a)}</small></button>`).join('');bindSongs(w)};
+ const st=document.createElement('style');st.textContent='#mpbG{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}#mpbG .card b{font-size:13px}#mpbG .card small{font-size:11px}#mpbG .card .cv i{width:30px;height:30px}#mpbH{margin-top:22px}';document.head.appendChild(st)})();
 show("home");render();show("home");document.body.classList.toggle('incifra',view==='cifra');["spIn","spNew"].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById("splash").classList.add("out");maybeTour()});
 }
 </script>
