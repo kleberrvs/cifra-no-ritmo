@@ -1112,7 +1112,7 @@ $('pdfBtn').onclick=()=>{const s=songs[cur];$('pT').textContent=s.t;$('pM').text
 $('ovClose').onclick=()=>$('ov').classList.add('hide');
 $('ov').onclick=e=>{if(e.target.id==='ov')$('ov').classList.add('hide')};
 function makePdf(){const s=songs[cur];const {jsPDF}=window.jspdf;const d=new jsPDF({unit:'mm',format:'a4'});
- const L=15,Wd=180,BW=Wd/4,RH=25;let y=20;
+ const L=15,Wd=180,BW=Wd/4;const NR=s.secs.reduce((a,x)=>a+Math.ceil(x.m.length/4),0);const RH=Math.max(16,Math.min(21,(246-s.secs.length*10)/Math.max(1,NR)-2));let y=20;
  const head=()=>{d.setFont('helvetica','bold');let fs=22;d.setFontSize(fs);while(fs>13&&d.getTextWidth(s.t)>Wd){fs-=1;d.setFontSize(fs)}d.setTextColor(17);const tl=d.splitTextToSize(s.t,Wd);d.text(tl,L,y);y+=7+(tl.length-1)*fs*0.42;d.setFont('helvetica','normal');d.setFontSize(10.5);d.setTextColor(90);d.text(metaTxt().replace(/·/g,'-'),L,y);y+=10};
  head();
  s.secs.forEach(sec=>{const B=sec.sig[0];const rows=Math.ceil(sec.m.length/4);
@@ -1120,7 +1120,7 @@ function makePdf(){const s=songs[cur];const {jsPDF}=window.jspdf;const d=new jsP
   d.setFont('helvetica','bold');d.setFontSize(12);d.setTextColor(17);d.text(sec.n,L,y);
   if(sec.rep){const w=d.getTextWidth(sec.n);d.setFontSize(9.5);d.setTextColor(29,79,216);d.text(`tocar ${sec.rep}x`,L+w+4,y)}
   y+=4;
-  {d.setFont('helvetica','bold');d.setFontSize(12);let w=d.getTextWidth(sec.n)+4;d.setFontSize(9.5);if(sec.rep)w+=d.getTextWidth('tocar 2x')+4;const tx=sec.v?`voz entra no compasso ${sec.v[0]+1}, tempo ${sec.v[1]}`:(sec.l||'');d.setFont('helvetica',sec.v?'bold':'italic');if(sec.v)d.setTextColor(180,83,9);else d.setTextColor(120);d.text(tx,L+w,y-4)}
+  {d.setFont('helvetica','bold');d.setFontSize(12);let w=d.getTextWidth(sec.n)+4;d.setFontSize(9.5);if(sec.rep)w+=d.getTextWidth('tocar 2x')+4;const tx=sec.l||'';d.setFont('helvetica','italic');d.setTextColor(120);d.text(tx,L+w,y-4)}
   for(let r=0;r<rows;r++){if(y+RH>285){d.addPage();y=20}
    const ms=sec.m.slice(r*4,r*4+4);d.setDrawColor(17);
    d.setLineWidth(r===0?1:0.6);d.line(L,y,L,y+RH);
@@ -1128,12 +1128,12 @@ function makePdf(){const s=songs[cur];const {jsPDF}=window.jspdf;const d=new jsP
     if(last){d.setLineWidth(0.4);d.line(x+BW-2.2,y,x+BW-2.2,y+RH);d.setLineWidth(1.2);d.line(x+BW,y,x+BW,y+RH);d.setFillColor(17);d.circle(x+BW-4.2,y+RH/2-2.2,0.6,'F');d.circle(x+BW-4.2,y+RH/2+2.2,0.6,'F')}
     else{d.setLineWidth(0.4);d.line(x+BW,y,x+BW,y+RH)}
     let ox=x+4;const mi=r*4+k;const MK=(sec.mk||{})[mi]||[];if(MK.includes('rs')){d.setLineWidth(1.2);d.line(x+0.6,y,x+0.6,y+RH);d.setLineWidth(0.4);d.line(x+2.4,y,x+2.4,y+RH);d.setFillColor(17);d.circle(x+4.3,y+RH/2-2.2,0.6,'F');d.circle(x+4.3,y+RH/2+2.2,0.6,'F');ox+=4}if(MK.includes('re')&&!last){d.setLineWidth(0.4);d.line(x+BW-2.2,y,x+BW-2.2,y+RH);d.setLineWidth(1.2);d.line(x+BW,y,x+BW,y+RH);d.setFillColor(17);d.circle(x+BW-4.2,y+RH/2-2.2,0.6,'F');d.circle(x+BW-4.2,y+RH/2+2.2,0.6,'F')}{const G={segno:'Segno',fine:'Fine',dc:'D.C.',ds:'D.S.'};const tx=MK.filter(k=>G[k]).map(k=>G[k]).join('  ');if(tx){d.setFont('helvetica','bolditalic');d.setFontSize(9);d.setTextColor(17);d.text(tx,x+BW-6,y+RH+1.5,{align:'right'})}}
-    if(sec.v&&sec.v[0]===mi){d.setFont('helvetica','bold');d.setFontSize(8.5);d.setTextColor(29,79,216);d.text(`voz: tempo ${sec.v[1]}`,x+BW-(last?7:2.5),y+4,{align:'right'})}
+    
     if(r===0&&k===0){d.setFont('helvetica','bold');d.setFontSize(11);d.setTextColor(17);const mk0=((sec.mk||{})[mi]||[]).includes('rs')?5:0;d.text(String(sec.sig[0]),x+3+mk0,y+6.5);d.text(String(sec.sig[1]),x+3+mk0,y+11);ox=x+10+mk0}
     const parts=norm(m,B);const avail=(x+BW-((last||MK.includes('re'))?7:2))-ox;const pw=avail/parts.length;
     parts.forEach(([c,n],pi)=>{const px=ox+pi*pw;d.setFont('helvetica','bold');let cf=parts.length>1?13:15;const cn=tr(c)==='N.C.'?'Pausa':tr(c);d.setFontSize(cf);while(cf>6&&d.getTextWidth(cn)>pw-1.5){cf-=0.5;d.setFontSize(cf)}d.setTextColor(cn==='Pausa'?130:17);d.text(cn,px,y+9);
      for(let i=0;i<n;i++){if(pi===0&&i===0)d.setFillColor(29,79,216);else d.setFillColor(190,196,210);d.circle(px+1+i*3.2,y+14.5,0.9,'F')}});
-    if(!sec.l){const t=lyOf(songs[cur].secs.indexOf(sec),mi);if(t){d.setFont('helvetica','normal');d.setFontSize(10.5);d.setTextColor(17);d.text(d.splitTextToSize(t,BW-(r===0&&k===0?12:6))[0],ox,y+21)}}});
+    if(!sec.l){const t=lyOf(songs[cur].secs.indexOf(sec),mi);if(t){d.setFont('helvetica','normal');d.setFontSize(10.5);d.setTextColor(17);d.text(d.splitTextToSize(t,BW-(r===0&&k===0?12:6))[0],ox,y+RH-3.5)}}});
    y+=RH+2}
   y+=6});
  d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(140);d.text('Bolinhas: quantos tempos cada acorde dura. Azul = tempo 1. Feito com Cifra no Ritmo.',L,290);
