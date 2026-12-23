@@ -1112,7 +1112,7 @@ $('pdfBtn').onclick=()=>{const s=songs[cur];$('pT').textContent=s.t;$('pM').text
 $('ovClose').onclick=()=>$('ov').classList.add('hide');
 $('ov').onclick=e=>{if(e.target.id==='ov')$('ov').classList.add('hide')};
 function makePdf(){const s=songs[cur];const {jsPDF}=window.jspdf;const d=new jsPDF({unit:'mm',format:'a4'});
- const L=15,Wd=180,BW=Wd/4;const NR=s.secs.reduce((a,x)=>a+Math.ceil(x.m.length/4),0);const RH=Math.max(16,Math.min(21,(246-s.secs.length*10)/Math.max(1,NR)-2));let y=20;
+ const L=15,Wd=180,BW=Wd/4;const NR=s.secs.reduce((a,x)=>a+Math.ceil(x.m.length/4),0);const HL=s.secs.some((x,si)=>!x.l&&x.m.some((_,mi)=>{try{return !!lyOf(si,mi)}catch(e){return false}}));const RH=HL?26:Math.max(16,Math.min(21,(246-s.secs.length*10)/Math.max(1,NR)-2));let y=20;
  const head=()=>{d.setFont('helvetica','bold');let fs=22;d.setFontSize(fs);while(fs>13&&d.getTextWidth(s.t)>Wd){fs-=1;d.setFontSize(fs)}d.setTextColor(17);const tl=d.splitTextToSize(s.t,Wd);d.text(tl,L,y);y+=7+(tl.length-1)*fs*0.42;d.setFont('helvetica','normal');d.setFontSize(10.5);d.setTextColor(90);d.text(metaTxt().replace(/·/g,'-'),L,y);y+=10};
  head();
  s.secs.forEach(sec=>{const B=sec.sig[0];const rows=Math.ceil(sec.m.length/4);
