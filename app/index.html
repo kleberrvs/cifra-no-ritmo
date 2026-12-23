@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Cifra no Ritmo</title>
 <meta name="claude:search" content="Protótipo de aplicativo de cifra compassada, com tela inicial, busca, biblioteca e barra de reprodução, no estilo dos apps de música. Cada cifra mostra os acordes por compasso, quantos tempos cada um dura, a letra embaixo do acorde e onde a voz entra, em seções como intro, estrofe e refrão. O play toca os acordes com som sintetizado e acende o compasso atual. Menu escuro, página clara com azul, PDF para imprimir e tela simulada para enviar uma música e detectar compassos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2105,6 +2105,7 @@ try{let ch=false;songs.forEach(x=>{if(x.mine&&x.imp&&!x.tidy){tidySong(x);ch=tru
 (function(){const fix=root=>{(root.querySelectorAll?root:document).querySelectorAll('#sheet b,#kar b,#kar div,#kar span,.ch b').forEach(e=>{if(e.childElementCount===0&&e.textContent.trim()==='N.C.'){e.textContent='Pausa';e.title='Sem acorde: não toque neste trecho';e.classList.add('ncp')}})};
  const mo=new MutationObserver(()=>{mo.disconnect();try{fix(document)}finally{mo.observe(document.body,{childList:true,subtree:true})}});mo.observe(document.body,{childList:true,subtree:true});fix(document);
  const st=document.createElement('style');st.textContent='.ncp{color:#8a94ad!important;font-style:italic;font-weight:700!important}';document.head.appendChild(st)})();
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 show("home");render();show("home");document.body.classList.toggle('incifra',view==='cifra');["spIn","spNew"].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById("splash").classList.add("out");maybeTour()});
 }
 </script>
@@ -2187,5 +2188,6 @@ img,svg,video,iframe{max-width:100%}</style>
 <style id="mkbelow">.mkl{top:auto!important;bottom:-11px!important}</style>
 <style id="barh">#sheet .bar{min-height:58px!important;padding-bottom:4px!important}#sheet .sec{margin-bottom:14px!important}#sheet .sec h2{margin-bottom:6px!important}</style>
 <style id="sigup">#sheet .sig{top:5px!important}#sheet .bar.mkrs .sig{left:17px!important}#sheet .bar.mkrs:has(.sig){padding-left:34px!important}</style>
+<style id="fixa">html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}html{touch-action:manipulation}input,select,textarea{font-size:16px!important}</style>
 </body>
 </html>
