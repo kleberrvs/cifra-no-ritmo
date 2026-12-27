@@ -1184,7 +1184,7 @@ function secSheet(si){const s=songs[cur],sec=s.secs[si],B=sec.sig[0];
  <label>Nome da parte<input id="esN" list="esNl" value="${esc(sec.n)}"><datalist id="esNl">${SECN.map(n=>`<option value="${n}">`).join('')}</datalist></label>
  <div class="two"><label>Tempos por compasso<select id="esB">${[2,3,4,6].map(n=>opt(n,n+' tempos',n===B)).join('')}</select></label>
  <label>Tocar quantas vezes<select id="esR">${[1,2,3,4].map(n=>opt(n,n+'x',(sec.rep||1)===n)).join('')}</select></label></div>
- <label class="chk"><input type="checkbox" id="esAll" checked> Usar estes tempos na música inteira</label>
+ <label class="chk"><input type="checkbox" id="esAll"> Usar estes tempos na música inteira</label>
  <label class="chk"><input type="checkbox" id="esI" ${sec.l?'checked':''}> Parte instrumental (sem letra)</label>
  <div class="two" id="esVw"><label>Voz entra no compasso<select id="esV"><option value="">Sem marcação</option>${sec.m.map((_,k)=>opt(k,String(k+1),sec.v&&sec.v[0]===k)).join('')}</select></label>
  <label>No tempo<select id="esT">${Array.from({length:B},(_,k)=>opt(k+1,String(k+1),sec.v&&sec.v[1]===k+1)).join('')}</select></label></div>
@@ -1744,12 +1744,12 @@ html,body{height:calc(100vh / .86);height:calc(100dvh / .86)}.app{height:100%}
 /* sinais de navegação no compasso: retornelo, segno, fine, D.C., D.S. */
 (function(){const MKS=[['rs','Início do ritornelo','𝄆'],['re','Fim do ritornelo','𝄇'],['segno','Segno','𝄋'],['fine','Fine','Fine'],['dc','Da Capo (D.C.)','D.C.'],['ds','Dal Segno (D.S.)','D.S.']];
  let BS=null,MK=[];
- const _bs=barSheet;barSheet=function(si,mi){const sec=songs[cur].secs[si];BS={si,mi};MK=((sec.mk||{})[mi]||[]).slice();_bs(si,mi)};
+ const _bs=barSheet;barSheet=function(si,mi){const sec=songs[cur].secs[si];BS={si,mi};MK=((sec.mk||{})[mi]||[]).slice();if(sec.rep>1&&mi===sec.m.length-1&&!MK.includes('re'))MK.push('re');_bs(si,mi)};
  const _eo=edOpen;edOpen=function(html){if(BS&&/^<h3>Compasso /.test(html)){const blk=`<div class="mkbox"><b>Sinais do compasso</b><div class="mkg">${MKS.map(([k,l,g])=>`<button class="mkb${MK.includes(k)?' on':''}" data-mk="${k}"><span>${g}</span>${l}</button>`).join('')}</div></div>`;html=html.replace('<button class="lbtn" id="edOk"',blk+'<button class="lbtn" id="edOk"')}
   _eo(html);if(BS)$('edCard').querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{const k=b.dataset.mk;MK=MK.includes(k)?MK.filter(x=>x!==k):MK.concat(k);if(k==='dc'&&MK.includes('dc'))MK=MK.filter(x=>x!=='ds');if(k==='ds'&&MK.includes('ds'))MK=MK.filter(x=>x!=='dc');$('edCard').querySelectorAll('[data-mk]').forEach(x=>x.classList.toggle('on',MK.includes(x.dataset.mk)))})};
  const shift=(sec,from,d)=>{if(!sec.mk)return;const n={};Object.keys(sec.mk).forEach(k=>{const i=+k;if(d<0&&i===from)return;n[i>from||(d>0&&i>from)?i+d:i]=sec.mk[k]});sec.mk=n};
  document.addEventListener('click',e=>{if(!BS)return;const t=e.target.closest('#edOk,#edDup,#edAfter,#edDel,#edCancel');if(!t)return;const sec=songs[cur].secs[BS.si],mi=BS.mi;
-  if(t.id==='edOk'&&!t.disabled){sec.mk=sec.mk||{};if(MK.length)sec.mk[mi]=MK.slice();else delete sec.mk[mi]}
+  if(t.id==='edOk'&&!t.disabled){let L=MK.slice();if(mi===sec.m.length-1&&sec.rep>1){if(!L.includes('re'))delete sec.rep;L=L.filter(k=>k!=='re')}sec.mk=sec.mk||{};if(L.length)sec.mk[mi]=L;else delete sec.mk[mi]}
   else if(t.id==='edDup'||t.id==='edAfter'){shift(sec,mi,1);if(t.id==='edDup'&&sec.mk&&sec.mk[mi])sec.mk[mi+1]=[...sec.mk[mi]]}
   else if(t.id==='edDel'&&sec.m.length>1)shift(sec,mi,-1);
   BS=null},true);
@@ -2091,7 +2091,10 @@ function tidySong(s){if(!s||!Array.isArray(s.secs))return s;const J=JSON.stringi
  const flat=(b,B)=>typeof b==='string'?[[b,B]]:Array.isArray(b)?b.map(x=>[x[0],+x[1]||1]):[['N.C.',B]];
  const pack=p=>{const r=[];p.forEach(x=>{const l=r[r.length-1];if(l&&l[0]===x[0])l[1]+=x[1];else r.push([x[0],x[1]])});return r.length===1?r[0][0]:r};
  let secs=s.secs.map(x=>Object.assign({},x,{m:x.m.slice(),sig:(x.sig||[4,4]).slice()}));
- const all2=secs.every(x=>x.sig[0]===2&&x.sig[1]===4);secs.forEach(x=>{if(all2&&!/^INTRO/i.test(String(x.n||''))){const o=[];for(let i=0;i<x.m.length;i+=2){const a=flat(x.m[i],2),b=i+1<x.m.length?flat(x.m[i+1],2):[[a[a.length-1][0],2]];o.push(pack(a.concat(b)))}x.m=o;x.sig=[4,4]}});
+ const all2=secs.every(x=>x.sig[0]===2&&x.sig[1]===4)||secs.some(x=>x.sig[0]===4&&x.sig[1]===4);secs.forEach(x=>{if(all2&&x.sig[0]===2&&x.sig[1]===4&&!/^INTRO/i.test(String(x.n||''))){const o=[];for(let i=0;i<x.m.length;i+=2){const a=flat(x.m[i],2),b=i+1<x.m.length?flat(x.m[i+1],2):[[a[a.length-1][0],2]];o.push(pack(a.concat(b)))}x.m=o;x.sig=[4,4]}});
+ const PC={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};const rt=c=>{const m=String(c).match(/^([A-G][#b]?)(.*)$/);return m?[PC[m[1]],m[2]]:null};
+ const iiV=(a,b)=>{const x=rt(a),y=rt(b);return x&&y&&x[0]!=null&&y[0]!=null&&((y[0]-x[0]+12)%12===5)&&/^m(?!aj)/.test(x[1])&&!/^m(?!aj)/.test(y[1])};
+ secs.forEach(x=>{if(x.sig[0]!==4)return;x.m=x.m.map(b=>{if(Array.isArray(b)&&b.length===2&&b[0][1]+b[1][1]===4&&b[0][1]!==2&&iiV(b[0][0],b[1][0]))return [[b[0][0],2],[b[1][0],2]];return b})});
  const base=n=>String(n||'').replace(/\s*\d+$/,'').trim();
  const expand=x=>{let m=[];for(let k=0;k<(x.rep||1);k++)m=m.concat(x.m);return m};
  const out=[];secs.forEach(x=>{const l=out[out.length-1];if(l&&J(l.sig)===J(x.sig)&&!!l.l===!!x.l&&(base(l.n)===base(x.n)||J(l.m)===J(x.m))){l.m=expand(l).concat(expand(x));delete l.rep}else out.push(x)});
@@ -2112,6 +2115,10 @@ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
  const L=songs.map((x,i)=>[x,i]).filter(([x])=>x.rasc);h.style.display=w.style.display=L.length?'':'none';
  w.innerHTML=L.map(([x,i])=>`<button class="card" data-i="${i}"><span class="cv">${ART(x)}<i><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg></i></span><b>${esc(x.t)}</b><small>${esc(x.a)}</small></button>`).join('');bindSongs(w)};
  const st=document.createElement('style');st.textContent='#mpbG{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}#mpbG .card b{font-size:13px}#mpbG .card small{font-size:11px}#mpbG .card .cv i{width:30px;height:30px}#mpbH{margin-top:22px}';document.head.appendChild(st)})();
+/* forma do m6 com baixo na quinta, como o Leandro toca: 3-x-1-2-1-x */
+{const _gv=guitarVoicing;guitarVoicing=function(name){const m=String(name).match(/^([A-G][#b]?)m6\/([A-G][#b]?)$/);if(m){const n=notesOf(name);if(n&&((n.root+7)%12)===n.bass){let f=(n.bass-4+12)%12;if(f<3)f+=12;if(f<=10)return {v:[f,-1,f-2,f-1,f-2,-1],score:0,barre:null,mn:f-2,mx:f}}}return _gv(name)}}
+/* janela de impressão acima da barra de tom e bpm */
+{const st=document.createElement('style');st.textContent='#ov{z-index:200!important}#pS .vz,#sheet .vz{display:none!important}';document.head.appendChild(st)}
 show("home");render();show("home");document.body.classList.toggle('incifra',view==='cifra');["spIn","spNew"].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById("splash").classList.add("out");maybeTour()});
 }
 </script>
