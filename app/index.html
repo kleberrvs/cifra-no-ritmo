@@ -2507,6 +2507,10 @@ const AULAS_ON=true,AULAS_LOCK=true;
  document.addEventListener('click',e=>{const b=e.target.closest('#vLearn [data-i],#vLearn .lhero button,#vLearn .jl-go');if(!b)return;e.preventDefault();e.stopPropagation();toast('As aulas abrem em breve')},true);
  const _sh=show;show=function(v){if(v==='aula'){toast('As aulas abrem em breve');v='learn'}const r=_sh.apply(this,[v].concat([].slice.call(arguments,1)));if(v==='learn'){lock();setTimeout(lock,0)}return r};
  try{new MutationObserver(()=>{const j=$('jv');if(j&&j.querySelector('.jl-i:not(.f)'))lock()}).observe($('vLearn'),{childList:true,subtree:true})}catch(e){}})();
+/* busca sem acento: "pos" acha "Pós" */
+(function(){const N=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ search=function(){const q=N($('q').value.trim());const r=songs.map((s,i)=>[s,i]).filter(([s])=>!q||N([s.t,s.a,s.g,s.key,sigOf(s),s.hino?'gospel hino':''].join(' ')).includes(q)).sort((x,y)=>(N(y[0].t).includes(q)?1:0)-(N(x[0].t).includes(q)?1:0));
+  $('res').innerHTML=r.length?r.map(([s,i])=>songRow(s,i)).join(''):`<p style="color:var(--mute)">Nada encontrado. Que tal enviar essa música?</p>`;bindSongs($('res'))};$('q').oninput=search})();
 show("home");render();show("home");document.body.classList.toggle('incifra',view==='cifra');["spIn","spNew"].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById("splash").classList.add("out");if(window.cnrAuth&&window.cnrAuth.ok()){window.cnrAuth.open(id==="spNew"?"cad":"in")}else maybeTour()});
 }
 </script>
