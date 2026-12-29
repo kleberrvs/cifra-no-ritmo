@@ -2204,7 +2204,7 @@ $('sDn').onclick=()=>{setBpm(songs[cur].bpm-5);sStatic()};$('sUp').onclick=()=>{
 $('sDl').onclick=()=>{const b=$('pdfBtn');if(b)b.click()};
 $('sBand').onclick=e=>{const b=$('bandBtn');if(b)b.click();setTimeout(sStatic,0)};})();
 sOpen=function(){simOn=true;const s=songs[cur];$('simp').classList.remove('hide');$('sT').textContent=s.t;$('sA').textContent=s.a;
- $('sArt').innerHTML=typeof ART==='function'?ART(s):'';const piano=(timbre==='piano'||timbre==='teclado');const k=piano?'sabmic':'capvio';$('sMasc').src=POSES[k]||'';
+ $('sArt').innerHTML=(()=>{try{let k=THUMB_PICK[s.id];if(k===undefined){let h=0;for(const c of String(s.id))h=(h*31+c.charCodeAt(0))|0;k=Math.abs(h)%THUMBS.length}return `<img src="${THUMBS[k]}" alt="">`}catch(e){return ''}})();const piano=(timbre==='piano'||timbre==='teclado');const k=piano?'sabmic':'capvio';$('sMasc').src=POSES[k]||'';
  const sigs=[...new Set(s.secs.map(x=>x.sig.join('/')))].join(' e ');$('sMeta').textContent=`Tom ${tr(s.key||'')} · ${sigs} · ${s.bpm} bpm`;
  _sLastCh=null;sBuild();sStatic();sPaint(Math.max(pos??0,0))};
 function sBuild(){const s=songs[cur];$('sGrid').innerHTML=s.secs.map((sec,si)=>{const PR=perRow(sec),B=sec.sig[0];return `<div class="s2s"><div class="s2sl">${esc(sec.n)}${sec.rep?` <i>${sec.rep}x</i>`:''}</div><div class="s2rows" style="grid-template-columns:repeat(${PR},minmax(0,1fr))">${sec.m.map((m,mi)=>`<div class="s2b2" data-k="${si}_${mi}">${norm(m,B).map(([c])=>`<span>${esc(tr(c)).replace(/N\.?C\.?/,'Pausa')}</span>`).join('')}</div>`).join('')}</div></div>`}).join('')}
