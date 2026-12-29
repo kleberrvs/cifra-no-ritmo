@@ -2437,6 +2437,9 @@ const st=document.createElement('style');st.textContent=`
 /* modo simples: acorde atual e próximo diminuem para caber */
 (function(){const fit=(el,max,min)=>{if(!el)return;el.style.fontSize=max+'px';const box=el.parentElement;el.style.display='inline-block';const w=box.getBoundingClientRect().width-(el.previousElementSibling?el.previousElementSibling.getBoundingClientRect().width+6:0)-26;let f=max;while(f>min&&el.getBoundingClientRect().width>w){f-=2;el.style.fontSize=f+'px'}};
  const go=()=>{try{fit($('sCh'),76,26);fit($('sNx'),26,13)}catch(e){}};const _p=sPaint;sPaint=function(){const r=_p.apply(this,arguments);go();requestAnimationFrame(go);return r};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);try{new ResizeObserver(go).observe(document.querySelector('#simp .s2now'))}catch(e){}window.addEventListener('resize',go)})();
+/* modo simples: nomes da grade diminuem para caber no compasso */
+(function(){const fitG=()=>{document.querySelectorAll('#simp .s2b2').forEach(b=>{const kids=[...b.children];if(!kids.length)return;b.style.fontSize='';let f=14;const W=b.clientWidth-6;const need=()=>kids.reduce((a,k)=>a+k.getBoundingClientRect().width+3,0);while(f>9&&need()>W){f-=1;b.style.fontSize=f+'px'}})};
+ const _s=sStatic;sStatic=function(){const r=_s.apply(this,arguments);requestAnimationFrame(fitG);return r};const _o=sOpen;sOpen=function(){const r=_o.apply(this,arguments);requestAnimationFrame(fitG);setTimeout(fitG,300);return r};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitG);window.addEventListener('resize',fitG)})();
 show("home");render();show("home");document.body.classList.toggle('incifra',view==='cifra');["spIn","spNew"].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById("splash").classList.add("out");maybeTour()});
 }
 </script>
@@ -2582,6 +2585,11 @@ img,svg,video,iframe{max-width:100%}</style>
 #simp .s2nx small{display:inline!important}#simp .s2nx b{white-space:nowrap}
 #simp .s2dia{grid-area:dia}#simp .s2ch b{white-space:nowrap}
 @media (max-width:360px){#simp .s2now{grid-template-columns:minmax(0,1fr) 104px!important}}
+</style>
+<style id="simpFix3">
+#simp .s2ban{overflow:visible!important}#simp .s2art{border-radius:14px;overflow:hidden}#simp #sMasc{height:104%!important;bottom:0!important}
+#simp .s2b2{flex-wrap:wrap;row-gap:0;line-height:1.15;min-width:0}
+#simp .s2b2>*{min-width:0;white-space:nowrap}
 </style>
 </body>
 </html>
