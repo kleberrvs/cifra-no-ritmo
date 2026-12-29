@@ -880,13 +880,13 @@ function lyOf(si,mi){const k=lyKey(si,mi);if(k in LY)return LY[k];const s=songs[
 function tr(ch){if(!shift)return ch;return ch.replace(/^([A-G][b#]?)/,r=>{let i=NOTES.indexOf(ALIAS[r]||r);return i<0?r:NOTES[(i+shift+120)%12]}).replace(/\/([A-G][b#]?)/,(x,r)=>{let i=NOTES.indexOf(ALIAS[r]||r);return i<0?x:'/'+NOTES[(i+shift+120)%12]})}
 function norm(meas,beats){return typeof meas==='string'?[[meas,beats]]:meas}
 const sigOf=s=>[...new Set(s.secs.map(x=>x.sig.join('/')))].join(' e ');
-function songRow(s,i,dark){return `<button class="song ${dark&&i===cur&&view==='cifra'?'on':''}" data-i="${i}"><span class="cover">${ART(s)}</span><span><b>${esc(s.t)}</b><small>${esc(s.a)} · ${s.g} · ${sigOf(s)}</small></span></button>`}
+function songRow(s,i,dark){return `<button class="song ${dark&&i===cur&&view==='cifra'?'on':''}" data-i="${i}"><span class="cover">${ART(s)}</span><span><b>${esc(s.t)}</b><small>${esc(s.a)} · ${s.g} · ${esc(String(sigOf(s)))}</small></span></button>`}
 function bindSongs(root){root.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>openSong(+b.dataset.i))}
 function lists(){
  $('lib').innerHTML=songs.map((s,i)=>songRow(s,i,1)).join('');bindSongs($('lib'));
  $('lib2').innerHTML=songs.map((s,i)=>songRow(s,i)).join('');bindSongs($('lib2'));
  $('quick').innerHTML=(PL||[]).slice(0,2).map(p=>`<button class="qk" data-p="${esc(p.id)}"><span class="cover pl-cover">${plCover(p)}</span><span>${esc(p.name)}</span></button>`).join('')+songs.slice(0,4).map((s,i)=>`<button class="qk" data-i="${i}"><span class="cover">${ART(s)}</span><span>${esc(s.t)}</span></button>`).join('');bindSongs($('quick'));$('quick').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>openPl(b.dataset.p));
- $('grid').innerHTML=songs.map((s,i)=>`<button class="card" data-i="${i}"><span class="cv">${ART(s)}<i><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg></i></span><b>${esc(s.t)}</b><small>${esc(s.a)} · ${sigOf(s)} · ${s.bpm} bpm</small></button>`).join('');bindSongs($('grid'));
+ $('grid').innerHTML=songs.map((s,i)=>`<button class="card" data-i="${i}"><span class="cv">${ART(s)}<i><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg></i></span><b>${esc(s.t)}</b><small>${esc(s.a)} · ${esc(String(sigOf(s)))} · ${esc(String(s.bpm))} bpm</small></button>`).join('');bindSongs($('grid'));
  const tl=GEN.map(([g,c])=>`<button class="tile timg" style="background:${c} url(${GIMG[g]||''}) center 30%/cover no-repeat" data-g="${g}"><span>${g}</span></button>`).join('');$('tiles').innerHTML=tl;$('tiles2').innerHTML=tl;
  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{$('q').value=b.dataset.g;search();show('busca')});
  const h=new Date().getHours();$('hello').textContent=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';document.querySelectorAll('[data-i0]').forEach(b=>b.onclick=()=>openSong(0));}
@@ -897,8 +897,8 @@ function openSong(i,keep){stop();if(!keep)queue=null;cur=i;shift=0;render();show
 /* playlists */
 let queue=null,curPl=null,PL=null;
 try{PL=JSON.parse(localStorage.getItem('cc-pl2')||'null')}catch(e){}
-if(!Array.isArray(PL))PL=[{id:'p1',name:'Culto de domingo',songs:['me-atraiu','pai-nosso','e-tudo']},{id:'p2',name:'Ensaio da banda',songs:['e-tudo','me-atraiu']}];
-const savePL=()=>{try{localStorage.setItem('cc-pl2',JSON.stringify(PL))}catch(e){}};
+if(!Array.isArray(PL))PL=[];PL=PL.filter(p=>!(p.id==='p1'&&p.name==='Culto de domingo')&&!(p.id==='p2'&&p.name==='Ensaio da banda'));
+const savePL=()=>{try{localStorage.setItem('cc-pl2',JSON.stringify(PL))}catch(e){}window.cnrPLSync&&window.cnrPLSync()};
 const sIdx=id=>songs.findIndex(x=>x.id===id);
 function plCover(p){const a=p.songs.map(sIdx).filter(i=>i>=0).slice(0,4);if(!a.length)return '<svg viewBox="0 0 24 24" width="50%" height="50%" fill="none" stroke="#fff" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
  const b=[...a];while(a.length<4)a.push(b[a.length%b.length]);return `<span style="display:grid;grid-template-columns:1fr 1fr;width:100%;height:100%">${a.map(i=>`<span style="display:block;overflow:hidden">${ART(songs[i])}</span>`).join('')}</span>`}
@@ -931,11 +931,11 @@ $('plRen').onclick=()=>{const p=PL.find(x=>x.id===curPl);dlg(`<h4>Renomear playl
 $('plDel').onclick=()=>{const p=PL.find(x=>x.id===curPl);dlg(`<h4>Excluir "${esc(p.name)}"?</h4><span style="color:var(--mute)">As músicas continuam no app. Só a playlist some.</span><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" id="dC">Cancelar</button><button class="btn pri" id="dOk" style="background:#d33;border-color:#d33">Excluir</button></div>`,()=>{
  $('dOk').onclick=()=>{PL=PL.filter(x=>x.id!==p.id);savePL();renderPls();closeDlg();show('lib')};$('dC').onclick=closeDlg})};
 $('plPlay').onclick=()=>{const p=PL.find(x=>x.id===curPl);const idx=p.songs.map(sIdx).filter(i=>i>=0);if(!idx.length)return;queue=idx;openSong(idx[0],1);start()};
-function perRow(sec,pdf){const a=sec.sig[0],b=sec.sig[1];if(a===6&&b===8)return (sec.m&&sec.m.length%6===0)?6:4;if(a===3)return 3;return 4}
+function perRow(sec,pdf){const a=sec.sig[0],b=sec.sig[1];if(sec.pr)return sec.pr;if(a===6&&b===8){const M=(sec.m||[]).map(x=>JSON.stringify(x)),per=k=>M.length>k&&M.length%k===0&&M.every((x,i)=>i<k||x===M[i-k]);if(per(4)&&!per(3)&&!per(6))return 4;return (M.length&&M.length%6===0)?6:4}if(a===3)return 3;return 4}
 function render(){const s=songs[cur];
  [$('hCover'),$('fCover')].forEach(c=>{c.innerHTML=ART(s)});
  $('hTitle').textContent=s.t;$('hArt').textContent=s.a;$('fTitle').textContent=s.t;
- $('hMeta').textContent=[s.g,`Compasso ${sigOf(s)}`].filter(Boolean).join(' · ');
+ $('hMeta').textContent=[s.g,`Compasso ${esc(String(sigOf(s)))}`].filter(Boolean).join(' · ');
  $('tom').textContent='Tom '+tr(s.key);
  $('bpm').value=s.bpm;$('bpmV').textContent=s.bpm+' bpm';$('bpmT').textContent=s.bpm+' bpm';
  $('sNote').textContent=s.draft?'Em cada parte aparece só o começo da letra, como guia. Para ouvir a música original, use o botão do Spotify.':s.hino?'Hino de domínio público. Acordes e tempos são um rascunho para conferir de ouvido. Nos compassos 6/8 e 9/8 cada bolinha é uma colcheia.':s.real?'Acordes, tom e andamento levantados de fontes públicas (Cifra Club). A duração de cada acorde em compassos é uma estimativa minha, para conferir de ouvido.':'Música e letra de exemplo, criadas para o protótipo. Toque na letra para editar.';
@@ -1111,7 +1111,7 @@ $('redo').onclick=()=>{$('result').classList.add('hide');$('steps').classList.ad
 $('addSec').onclick=()=>{if(!detected)return;songs[cur].secs.push(detected);detected=null;render();show('cifra');setTimeout(()=>{const l=document.querySelectorAll('.sec');l[l.length-1].scrollIntoView({block:'center'})},50)};
 /* PDF */
 let dl;try{window.claude?.use?.('downloads').then(d=>{dl=d})}catch(e){}
-function metaTxt(){const s=songs[cur];return `Tom: ${tr(s.key)}   ·   ${s.bpm} bpm   ·   Compasso ${[...new Set(s.secs.map(x=>x.sig.join('/')))].join(' e ')}`}
+function metaTxt(){const s=songs[cur];return `Tom: ${tr(s.key)}   ·   ${esc(String(s.bpm))} bpm   ·   Compasso ${[...new Set(s.secs.map(x=>x.sig.join('/')))].join(' e ')}`}
 $('pdfBtn').onclick=()=>{const s=songs[cur];$('pT').textContent=s.t;$('pM').textContent=metaTxt();$('pS').innerHTML=$('sheet').innerHTML;$('pS').querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));$('pS').querySelectorAll('.now,.on').forEach(e=>e.classList.remove('now','on'));$('pdfMsg').textContent='O PDF sai em fundo branco, no tom que estiver escolhido.';$('ov').classList.remove('hide')};
 $('ovClose').onclick=()=>$('ov').classList.add('hide');
 $('ov').onclick=e=>{if(e.target.id==='ov')$('ov').classList.add('hide')};
@@ -1215,7 +1215,7 @@ function infoSheet(){const s=songs[cur];const changed=!s.mine&&ORIG[s.id]&&JSON.
  edOpen(`<h3>Dados da música</h3>
  <label>Título<input id="eiT" value="${esc(s.t)}"></label><label>Artista<input id="eiA" value="${esc(s.a)}"></label>
  <label>Link da música no Spotify (opcional)<input id="eiS" type="url" inputmode="url" value="${esc(s.sp||'')}" placeholder="https://open.spotify.com/track/..."></label>
- <div class="two"><label>Tom<input id="eiK" value="${esc(s.key)}" autocapitalize="characters"></label><label>Andamento (BPM)<input id="eiB" type="number" inputmode="numeric" min="30" max="240" value="${s.bpm}"></label></div>
+ <div class="two"><label>Tom<input id="eiK" value="${esc(s.key)}" autocapitalize="characters"></label><label>Andamento (BPM)<input id="eiB" type="number" inputmode="numeric" min="30" max="240" value="${esc(String(s.bpm))}"></label></div>
  <button class="lbtn" id="eiOk">Salvar</button>
  <div class="edact">${changed?'<button id="eiRst">Voltar ao original</button>':''}${s.mine?'<button class="del" id="eiDel">Apagar esta cifra</button>':''}</div>
  <button class="plink" id="edCancel">Cancelar</button>`);
@@ -1406,7 +1406,7 @@ const _openSongL=openSong;openSong=function(i){_openSongL(i);try{localStorage.se
 function contUI(){const el=$('cont');if(!el)return;let id=null;try{id=localStorage.getItem(LAST_K)}catch(e){}const i=Math.max(0,songs.findIndex(s=>s.id===id));const s=songs[i];if(!s){el.innerHTML='';return}
  el.innerHTML=`<button class="contc" data-i="${i}"><span class="cover">${ART(s)}</span><span class="ct"><small>${id?'Continuar tocando':'Comece por esta'}</small><b>${esc(s.t)}</b><em>${esc(s.a||'')}</em></span><span class="cp"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg></span></button>`;bindSongs(el)}
 const _showH=show;show=function(v){_showH(v);if(v==='home'){contUI();hinosUI()}};
-function hinosUI(){const el=$('hinos');if(!el)return;const L=songs.map((s,i)=>[s,i]).filter(([s])=>s.hino);$('hinosH').style.display=L.length?'':'none';el.innerHTML=L.map(([s,i])=>`<button class="card" data-i="${i}"><span class="cv">${ART(s)}</span><b>${esc(s.t)}</b><small>${esc(s.a||'')} · ${sigOf(s)}</small></button>`).join('');bindSongs(el)}
+function hinosUI(){const el=$('hinos');if(!el)return;const L=songs.map((s,i)=>[s,i]).filter(([s])=>s.hino);$('hinosH').style.display=L.length?'':'none';el.innerHTML=L.map(([s,i])=>`<button class="card" data-i="${i}"><span class="cv">${ART(s)}</span><b>${esc(s.t)}</b><small>${esc(s.a||'')} · ${esc(String(sigOf(s)))}</small></button>`).join('');bindSongs(el)}
 document.querySelectorAll('#vHome [data-go]').forEach(b=>b.onclick=e=>{e.stopPropagation();show(b.dataset.go)});
 
 /* hinos tradicionais (domínio público) */
@@ -1608,7 +1608,7 @@ const _chpOpen0=chpOpen;chpOpen=function(raw){const nm=tr(raw);if(nm!==CHP_LAST)
   let p=0;const t=setInterval(()=>{p=Math.min(100,p+4+Math.random()*6);$('up1i').style.width=p+'%';$('up1p').textContent=Math.round(p)+'%';if(p>=100){clearInterval(t);setTimeout(()=>{st.classList.add('hide');cb()},250)}},70)}
  function row(on){$('addSec').parentElement.style.display=on?'flex':'none'}
  function created(i){const s=songs[i];const n=s.secs.length,m=s.secs.reduce((a,x)=>a+x.m.length,0);$('kpis').innerHTML='';row(false);
-  $('draft').innerHTML=`<div class="upok"><div class="cover">${ART(s)}</div><div><span class="tag">Música criada</span><b>${esc(s.t)}</b><small>${esc(s.a||'')}${s.a?' · ':''}${n} parte${n>1?'s':''} · ${m} compassos · Tom ${esc(s.key)} · ${s.bpm} bpm</small></div></div>
+  $('draft').innerHTML=`<div class="upok"><div class="cover">${ART(s)}</div><div><span class="tag">Música criada</span><b>${esc(s.t)}</b><small>${esc(s.a||'')}${s.a?' · ':''}${n} parte${n>1?'s':''} · ${m} compassos · Tom ${esc(s.key)} · ${esc(String(s.bpm))} bpm</small></div></div>
    <p class="upmsg">Ela já está em <b>Músicas criadas</b>, na sua biblioteca.</p>
    <div class="upbtns"><button class="lbtn" id="upOpen">Abrir cifra</button><button class="btn" id="upPl">Adicionar à playlist</button><button class="btn" id="upMore">Enviar outra</button></div>`;
   $('result').classList.remove('hide');lists();
@@ -1630,7 +1630,7 @@ const _chpOpen0=chpOpen;chpOpen=function(raw){const nm=tr(raw);if(nm!==CHP_LAST)
    if(!r.ok){L.fail();toast(await err(r));reset();return}id=(await r.json()).id;if(!id)throw 0}catch(e){L.fail();toast(STOP);reset();return}
   L.msg('Analisando a música','Leva cerca de 1 minuto (no máximo 2). Deixe esta tela aberta.');
   const t0=Date.now();const poll=async()=>{try{const r=await fetch(url+'/cifra/'+encodeURIComponent(id));if(!r.ok){L.fail();toast(await err(r));reset();return}
-    const o=await r.json();if(o.estado==='pronta'&&o.cifra){L.end();setTimeout(()=>{try{const s=impNorm(o.cifra);s.g='Minhas músicas';s.mine=1;songs.push(s);try{localStorage.setItem(NEW_KEY,JSON.stringify(songs.filter(x=>x.mine)))}catch(e){}PLAN.ups++;savePlan();created(songs.length-1)}catch(e){toast('A cifra veio num formato que não reconheci.');reset()}},300);return}
+    const o=await r.json();if(o.estado==='pronta'&&o.cifra){L.end();setTimeout(()=>{try{const s=impNorm(o.cifra);s.g='Minhas músicas';s.mine=1;songs.push(s);window.cnrSendCifra&&window.cnrSendCifra(s);try{localStorage.setItem(NEW_KEY,JSON.stringify(songs.filter(x=>x.mine)))}catch(e){}PLAN.ups++;savePlan();created(songs.length-1)}catch(e){toast('A cifra veio num formato que não reconheci.');reset()}},300);return}
     if(o.estado==='erro'){L.fail();toast(o.motivo||'Não consegui fazer a cifra dessa música.');reset();return}
     if(Date.now()-t0>5*60*1000){L.fail();toast(STOP);reset();return}
     nf=0;setTimeout(poll,3000)}catch(e){if(++nf>=3){L.fail();toast(STOP);reset();return}setTimeout(poll,3000)}};let nf=0;setTimeout(poll,3000)}
@@ -2216,7 +2216,7 @@ $('sDl').onclick=()=>{const b=$('pdfBtn');if(b)b.click()};
 $('sBand').onclick=e=>{const b=$('bandBtn');if(b)b.click();setTimeout(sStatic,0)};})();
 sOpen=function(){simOn=true;const s=songs[cur];$('simp').classList.remove('hide');$('sT').textContent=s.t;$('sA').textContent=s.a;
  $('sArt').innerHTML=(()=>{try{let k=THUMB_PICK[s.id];if(k===undefined){let h=0;for(const c of String(s.id))h=(h*31+c.charCodeAt(0))|0;k=Math.abs(h)%THUMBS.length}return `<img src="${THUMBS[k]}" alt="">`}catch(e){return ''}})();const piano=(timbre==='piano'||timbre==='teclado');const k=piano?'sabmic':'capvio';$('sMasc').src=POSES[k]||'';
- const sigs=[...new Set(s.secs.map(x=>x.sig.join('/')))].join(' e ');$('sMeta').textContent=`Tom ${tr(s.key||'')} · ${sigs} · ${s.bpm} bpm`;
+ const sigs=[...new Set(s.secs.map(x=>x.sig.join('/')))].join(' e ');$('sMeta').textContent=`Tom ${tr(s.key||'')} · ${sigs} · ${esc(String(s.bpm))} bpm`;
  _sLastCh=null;sBuild();sStatic();sPaint(Math.max(pos??0,0))};
 function sBuild(){const s=songs[cur];$('sGrid').innerHTML=s.secs.map((sec,si)=>{const PR=perRow(sec),B=sec.sig[0];return `<div class="s2s"><div class="s2sl">${esc(sec.n)}${sec.rep?` <i>${sec.rep}x</i>`:''}</div><div class="s2rows" style="grid-template-columns:repeat(${PR},minmax(0,1fr))">${sec.m.map((m,mi)=>`<div class="s2b2" data-k="${si}_${mi}">${norm(m,B).map(([c])=>`<span>${esc(tr(c)).replace(/N\.?C\.?/,'Pausa')}</span>`).join('')}</div>`).join('')}</div></div>`}).join('')}
 sStatic=function(){$('sBpm').textContent=songs[cur].bpm+' bpm';$('sIco').innerHTML=playing?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4l13 8-13 8z"/>';$('sBand').classList.toggle('on',!!(BAND.dr||BAND.bx))};
@@ -2459,7 +2459,7 @@ const SB_GOOGLE=false;const SB_URL='https://fuuacufejkzhaghcorvd.supabase.co',SB
 (function(){let sb=null,user=null;
  const ok=()=>SB_URL.startsWith('https://')&&SB_KEY.length>20;
  const load=()=>new Promise((res,rej)=>{if(window.supabase)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});
- async function client(){if(sb)return sb;await load();sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'implicit'}});sb.auth.onAuthStateChange((e,s)=>{user=s&&s.user||null;paint();if(user)gateOpen();if(!user&&(e==='SIGNED_OUT'||e==='INITIAL_SESSION')&&!window.cnrRecov){const sp=$('splash');if(sp&&sp.style.display==='none'){sp.style.display='';sp.classList.remove('out')}}if(e==='PASSWORD_RECOVERY'){window.cnrRecov=true;try{const sp=$('splash');if(sp)sp.style.display='none';const tu=$('tour');if(tu)tu.classList.add('hide');document.body.classList.remove('authGate')}catch(_){}setTimeout(newPass,0)}const ac=localStorage.getItem('cnr_aceite');if(user&&ac){setTimeout(async()=>{try{await sb.from('perfis').update({aceitou_termos_em:ac}).eq('id',user.id).is('aceitou_termos_em',null);localStorage.removeItem('cnr_aceite')}catch(e){}},0)}});const {data}=await sb.auth.getSession();user=data.session&&data.session.user||null;paint();return sb}
+ async function client(){if(sb)return sb;await load();sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'implicit'}});sb.auth.onAuthStateChange((e,s)=>{user=s&&s.user||null;setTimeout(()=>window.dispatchEvent(new CustomEvent('cnr-user',{detail:user})),0);paint();if(user)gateOpen();if(!user&&(e==='SIGNED_OUT'||e==='INITIAL_SESSION')&&!window.cnrRecov){const sp=$('splash');if(sp&&sp.style.display==='none'){sp.style.display='';sp.classList.remove('out')}}if(e==='PASSWORD_RECOVERY'){window.cnrRecov=true;try{const sp=$('splash');if(sp)sp.style.display='none';const tu=$('tour');if(tu)tu.classList.add('hide');document.body.classList.remove('authGate')}catch(_){}setTimeout(newPass,0)}const ac=localStorage.getItem('cnr_aceite');if(user&&ac){setTimeout(async()=>{try{await sb.from('perfis').update({aceitou_termos_em:ac}).eq('id',user.id).is('aceitou_termos_em',null);localStorage.removeItem('cnr_aceite')}catch(e){}},0)}});const {data}=await sb.auth.getSession();user=data.session&&data.session.user||null;paint();return sb}
  const PKs='cnr_prof';
  function paint(){const b=$('gLogin'),t=$('gTxt');if(!b)return;if(user){const nm=(user.user_metadata&&(user.user_metadata.nome||user.user_metadata.full_name||user.user_metadata.name))||'';try{const p=JSON.parse(localStorage.getItem(PKs)||'{}');if(nm&&!p.name)p.name=nm;p.mail=user.email;localStorage.setItem(PKs,JSON.stringify(p));$('pName').textContent=p.name||'Seu nome';$('pMail').textContent=user.email}catch(e){}t.textContent='Sair da conta';b.classList.add('out')}else{t.textContent='Entrar ou criar conta';b.classList.remove('out')}}
  const msg=t=>{const e=$('auMsg');if(e)e.textContent=t};
@@ -2488,15 +2488,15 @@ const SB_GOOGLE=false;const SB_URL='https://fuuacufejkzhaghcorvd.supabase.co',SB
 <p><b>2. Grátis por enquanto.</b> O uso é gratuito nesta fase. Se no futuro houver planos pagos, você será avisado antes e nada será cobrado sem a sua escolha.</p>
 <p><b>3. Sua conta.</b> Você é responsável pelos dados que informa e por manter sua senha em segredo.</p>
 <p><b>4. Áudios que você envia.</b> Ao enviar um áudio, você declara que tem o direito de usá-lo e que vai usar a cifra só para estudo pessoal. O áudio serve só de base para gerar a cifra. Ele é processado no nosso servidor de processamento (Modal) e é <b>apagado logo em seguida</b>. Ninguém da equipe ouve o seu áudio e ele não é usado para outra coisa.</p>
-<p><b>5. Sua cifra é privada.</b> A cifra gerada a partir do seu áudio (só os acordes e o nome que você deu) fica guardada no nosso servidor para ser entregue a você. Ela não aparece para outras pessoas e não vira conteúdo público do app.</p>
+<p><b>5. Sua cifra.</b> A cifra gerada a partir do seu áudio (só os acordes e o nome que você deu, nunca o áudio) fica guardada na sua conta e, no começo, aparece só para você. A equipe do Cifra no Ritmo pode avaliar a cifra e liberar para todos no catálogo do app, sem mostrar o seu nome. Se não quiser que a sua cifra seja avaliada, escreva para o e-mail abaixo.</p>
 <p><b>6. Uso das cifras.</b> As cifras do app são para estudo pessoal. Não é permitido revender, publicar ou distribuir as cifras do app ou as geradas pelo motor.</p>
 <p><b>7. Cifra automática pode ter erros.</b> As cifras geradas a partir de áudio são feitas por computador e podem ter acordes, tempos ou partes erradas. Você pode corrigir no próprio app ou falar com a nossa equipe pelo e-mail <b><a href="mailto:contato@cifranoritmo.com.br">contato@cifranoritmo.com.br</a></b>, que a gente arruma.</p>
 <p><b>8. Limites de uso.</b> Para manter o serviço funcionando para todos, há limite de tamanho do arquivo e de envios por dia.</p>
-<p><b>9. Seus dados (LGPD).</b> Guardamos nome, e-mail, data do cadastro e do aceite destes termos. Você pode pedir para ver, corrigir ou apagar seus dados e sua conta a qualquer momento pelo e-mail <a href="mailto:contato@cifranoritmo.com.br">contato@cifranoritmo.com.br</a>. Veja a Política de Privacidade.</p>
+<p><b>9. Seus dados (LGPD).</b> Guardamos nome, e-mail, data do cadastro e do aceite destes termos, suas playlists e suas cifras. Quando você compartilha uma playlist, quem recebe o link vê só o nome da playlist e as músicas. Você pode pedir para ver, corrigir ou apagar seus dados e sua conta a qualquer momento pelo e-mail <a href="mailto:contato@cifranoritmo.com.br">contato@cifranoritmo.com.br</a>. Veja a Política de Privacidade.</p>
 <p><b>10. Mudanças.</b> Podemos mudar o app e estes termos. Avisaremos as mudanças importantes no próprio app.</p></div>`,
-  priv:`<h4>Política de Privacidade</h4><div class="legal"><p><b>Versão de 29/12/2026. Texto inicial, a revisar por um advogado.</b></p><p><b>O que guardamos:</b> nome, e-mail, data do cadastro e data em que você aceitou os Termos de Uso.</p><p><b>Para quê:</b> para você entrar na sua conta, guardar seu progresso e falar com você sobre o app.</p><p><b>Com quem:</b> os dados da conta ficam no Supabase, serviço que guarda a conta com segurança. Os áudios enviados são processados no Modal, nosso servidor de processamento, e apagados logo depois. A cifra gerada (acordes e nome da música) fica guardada lá para ser entregue a você. Não vendemos seus dados.</p><p><b>Seus direitos (LGPD):</b> você pode pedir para ver, corrigir ou apagar seus dados a qualquer momento pelo e-mail <a href="mailto:contato@cifranoritmo.com.br">contato@cifranoritmo.com.br</a>.</p><p><b>Quanto tempo:</b> os dados da conta ficam guardados enquanto ela existir e são apagados quando você apaga a conta. As cifras geradas no servidor de processamento não ficam ligadas ao seu nome nem ao seu e-mail.</p></div>`};
+  priv:`<h4>Política de Privacidade</h4><div class="legal"><p><b>Versão de 29/12/2026. Texto inicial, a revisar por um advogado.</b></p><p><b>O que guardamos:</b> nome, e-mail, data do cadastro, data em que você aceitou os Termos de Uso, suas playlists e as cifras que o app gerou a partir dos áudios que você enviou (só acordes e nome da música, nunca o áudio).</p><p><b>Para quê:</b> para você entrar na sua conta, guardar seu progresso e falar com você sobre o app.</p><p><b>Com quem:</b> os dados da conta ficam no Supabase, serviço que guarda a conta com segurança. Os áudios enviados são processados no Modal, nosso servidor de processamento, e apagados logo depois. A cifra gerada (acordes e nome da música) fica guardada na sua conta no Supabase. Nome, e-mail e data do cadastro também ficam numa planilha do Google usada pela equipe do Cifra no Ritmo. Não vendemos seus dados.</p><p><b>Cifras enviadas:</b> no começo, a cifra gerada aparece só para você. A equipe pode avaliar a cifra e liberar para todos no catálogo, sem o seu nome. Se não quiser isso, escreva para o e-mail abaixo.</p><p><b>Playlists compartilhadas:</b> quem receber o link de uma playlist sua vê o nome dela e as músicas, mas não vê o seu nome nem o seu e-mail.</p><p><b>Seus direitos (LGPD):</b> você pode pedir para ver, corrigir ou apagar seus dados a qualquer momento pelo e-mail <a href="mailto:contato@cifranoritmo.com.br">contato@cifranoritmo.com.br</a>.</p><p><b>Quanto tempo:</b> os dados da conta ficam guardados enquanto ela existir e são apagados quando você apaga a conta. As cifras geradas no servidor de processamento não ficam ligadas ao seu nome nem ao seu e-mail.</p></div>`};
  let lastMode='cad';function legal(k){const keep={};['auN','auE','auP'].forEach(i=>{const e=$(i);if(e)keep[i]=e.value});const ck=$('auT')&&$('auT').checked;const m=lastMode;dlg(TXT[k]+'<button class="auBtn" id="auBack" type="button">Voltar</button>',()=>{$('auBack').onclick=()=>{form(m);Object.entries(keep).forEach(([i,v])=>{const e=$(i);if(e)e.value=v});if(ck&&$('auT'))$('auT').checked=true}})}
- window.cnrLegal=legal;window.cnrAuth={ok,open:m=>form(m)};
+ window.cnrLegal=legal;window.cnrAuth={ok,open:m=>form(m),client:()=>client(),me:()=>user};
  /* login obrigatório: sem conta não entra */
  const TK='sb-'+SB_URL.split('//')[1].split('.')[0]+'-auth-token';
  const isIn=()=>!ok()||!!user||!!localStorage.getItem(TK);
@@ -2536,7 +2536,7 @@ try{cnrApplySPX()}catch(e){}
  const g=$('sGrid');if(g)g.addEventListener('click',e=>{const b=e.target.closest('.s2b2[data-k]');if(!b)return;const [si,mi]=b.dataset.k.split('_').map(Number);selBar(si,mi);if(!playing){const q=seq();const k=q.findIndex(x=>x.si===si&&x.mi===mi);try{sPaint(k)}catch(x){}}});})();
 /* Pós em primeiro em Todas as cifras */
 (function(){const PI=()=>songs.findIndex(x=>x.id==='pos');
- const card=i=>{const s=songs[i];return `<button class="card" data-i="${i}"><span class="cv">${ART(s)}<i><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg></i></span><b>${esc(s.t)}</b><small>${esc(s.a)} · ${sigOf(s)} · ${s.bpm} bpm</small></button>`};
+ const card=i=>{const s=songs[i];return `<button class="card" data-i="${i}"><span class="cv">${ART(s)}<i><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg></i></span><b>${esc(s.t)}</b><small>${esc(s.a)} · ${esc(String(sigOf(s)))} · ${esc(String(s.bpm))} bpm</small></button>`};
  const _l=lists;lists=function(){_l.apply(this,arguments);try{const g=$('grid'),i=PI();if(!g||i<0)return;let b=g.querySelector(`[data-i="${i}"]`);if(!b){const t=document.createElement('div');t.innerHTML=card(i);b=t.firstElementChild;const all=g.querySelectorAll('[data-i]');if(all.length>=4)all[all.length-1].remove();bindSongs(t);}g.prepend(b);bindSongs(g)}catch(e){}};
  const _t=window.todasList;window.todasList=function(){_t.apply(this,arguments);try{const L=$('allList'),i=PI();const r=L&&L.querySelector(`[data-i="${i}"]`);if(r){let n=r;while(n.parentElement&&n.parentElement!==L)n=n.parentElement;L.prepend(n)}}catch(e){}};})();
 /* PDF da versão Simples: só acordes em quadros grandes */
@@ -2654,6 +2654,77 @@ window.cnrCenter=true;
  window.cnrApplyLinhas=function(){songs.forEach(x=>{const G=R[x.id];if(!G)return;x.secs.forEach(sec=>{const rows=G[sec.n];if(!rows)return;const pr=perRow(sec);sec.ly=sec.ly||[];rows.forEach((t,r)=>{if(!t)return;const a=r*pr;if(a<sec.m.length&&!sec.ly[a])sec.ly[a]=cut(t)})})})};cnrApplyLinhas()})();
 {const _paP=pause;pause=function(){const r=_paP.apply(this,arguments);document.body.classList.remove('cnrPlay');return r}}
 {const _shP=show;show=function(){document.body.classList.remove('cnrPlay');return _shP.apply(this,arguments)}}
+/* conta: playlists salvas e compartilhadas, cifras enviadas e aprovação */
+{const A=()=>window.cnrAuth,UU=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+ const me=()=>A()&&A().me&&A().me(),db=async()=>{if(!A()||!A().ok()||!me())return null;return A().client()};
+ let ADMV=null,ADMU=null;const isAdm=async()=>{const u=me();if(!u)return false;if(ADMU===u.id&&ADMV!==null)return ADMV;const c=await db();if(!c)return false;try{const {data,error}=await c.rpc('is_admin');ADMV=!error&&data===true;ADMU=u.id}catch(e){ADMV=false}return ADMV};
+ const T=(v,n)=>typeof v==='string'?v.slice(0,n):'',CH=v=>typeof v==='string'&&/^[A-Ga-g][A-Za-z0-9#°ø+\-\/().]{0,13}$/.test(v)?v:(v==='%'||v==='-'?v:'C'),INT=(v,a,b,d)=>{v=Math.round(+v);return Number.isFinite(v)&&v>=a&&v<=b?v:d};
+ function clean(d){d=d&&typeof d==='object'?d:{};const o={t:T(d.t,80)||'Sem título',a:T(d.a,80),bpm:INT(d.bpm,30,300,80),key:/^[A-G][#b]?m?$/.test(d.key||'')?d.key:'C',col:/^#[0-9a-fA-F]{6}$/.test(d.col||'')?d.col:'#5b6cff',secs:[]};
+   (Array.isArray(d.secs)?d.secs:[]).slice(0,40).forEach(x=>{if(!x||typeof x!=='object')return;const sig=Array.isArray(x.sig)?[INT(x.sig[0],1,16,4),[2,4,8,16].includes(+x.sig[1])?+x.sig[1]:4]:[4,4];
+     const m=(Array.isArray(x.m)?x.m:[]).slice(0,96).map(b=>Array.isArray(b)?b.slice(0,8).map(q=>Array.isArray(q)?[CH(q[0]),INT(q[1],1,16,1)]:[CH(q),1]):CH(b));if(!m.length)return;
+     const sec={n:T(x.n,40)||'PARTE',sig,m};if(x.rep)sec.rep=INT(x.rep,1,8,1);if(x.l)sec.l=T(x.l,60);if(Array.isArray(x.ly))sec.ly=x.ly.slice(0,96).map(y=>T(y,40));o.secs.push(sec)});
+   if(!o.secs.length)o.secs=[{n:'INTRO',sig:[4,4],m:['C']}];return o}
+ const PL_GONE='cnr_pl_gone';let gone=[];try{gone=JSON.parse(localStorage.getItem(PL_GONE)||'[]')}catch(e){}
+ let busy=false,again=false,known=new Set(PL.filter(p=>UU.test(p.id)).map(p=>p.id));
+ async function push(){if(busy){again=true;return}const c=await db();if(!c)return;busy=true;try{
+   const ids=new Set(PL.map(p=>p.id));known.forEach(id=>{if(!ids.has(id)&&!gone.includes(id))gone.push(id)});
+   for(const id of [...gone]){const {error}=await c.from('playlists').delete().eq('id',id);if(!error)gone=gone.filter(x=>x!==id)}
+   try{localStorage.setItem(PL_GONE,JSON.stringify(gone))}catch(e){}
+   let ch=false;for(const p of PL){const row={nome:p.name,musicas:p.songs,atualizado_em:new Date().toISOString()};
+     if(UU.test(p.id)){if(p._s!==JSON.stringify(row.musicas)+p.name){const {error}=await c.from('playlists').update(row).eq('id',p.id);if(!error){p._s=JSON.stringify(row.musicas)+p.name;ch=true}}}
+     else{const {data,error}=await c.from('playlists').insert(row).select('id').single();if(!error&&data){const old=p.id;p.id=data.id;p._s=JSON.stringify(row.musicas)+p.name;if(curPl===old)curPl=p.id;ch=true}}}
+   known=new Set(PL.filter(p=>UU.test(p.id)).map(p=>p.id));
+   if(ch){try{localStorage.setItem('cc-pl2',JSON.stringify(PL))}catch(e){}renderPls();lists()}
+ }catch(e){}busy=false;if(again){again=false;push()}}
+ let tmr=null;window.cnrPLSync=()=>{clearTimeout(tmr);tmr=setTimeout(push,600)};
+ async function pull(){const c=await db();if(!c)return;try{const {data,error}=await c.from('playlists').select('id,nome,musicas,compartilhada').order('criado_em');if(error||!data)return;
+   const loc=PL.filter(p=>!UU.test(p.id));PL=data.filter(r=>!gone.includes(r.id)).map(r=>({id:r.id,name:r.nome,songs:Array.isArray(r.musicas)?r.musicas:[],sh:r.compartilhada?1:0,_s:JSON.stringify(r.musicas)+r.nome})).concat(loc);
+   known=new Set(PL.filter(p=>UU.test(p.id)).map(p=>p.id));try{localStorage.setItem('cc-pl2',JSON.stringify(PL))}catch(e){}renderPls();lists();if(loc.length)push()}catch(e){}}
+ /* compartilhar */
+ async function share(){const p=PL.find(x=>x.id===curPl);if(!p)return;if(!UU.test(p.id)){toast('Salvando a playlist na sua conta...');await push()}
+   if(!UU.test(p.id)){toast('Não deu para gerar o link agora. Confira a internet e tente de novo.');return}
+   {const c=await db();if(c&&!p.sh){const {error}=await c.from('playlists').update({compartilhada:true}).eq('id',p.id);if(error){toast('Não deu para gerar o link agora. Tente de novo.');return}p.sh=1;try{localStorage.setItem('cc-pl2',JSON.stringify(PL))}catch(e){}shBtn()}}
+   const url=location.origin+location.pathname+'?pl='+p.id,txt='Playlist "'+p.name+'" no Cifra no Ritmo';
+   if(navigator.share){try{await navigator.share({title:txt,text:txt,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+   try{await navigator.clipboard.writeText(url);toast('Link copiado. É só colar no WhatsApp ou onde quiser.')}catch(e){dlg(`<h4>Link da playlist</h4><input type="text" id="plLk" value="${esc(url)}" readonly><div style="display:flex;justify-content:flex-end"><button class="btn pri" id="dOk">Pronto</button></div>`,()=>{$('plLk').select();$('dOk').onclick=closeDlg})}}
+ async function unshare(){const p=PL.find(x=>x.id===curPl);if(!p||!p.sh)return;const c=await db();if(!c)return;const {error}=await c.from('playlists').update({compartilhada:false}).eq('id',p.id);if(error){toast('Não deu agora. Tente de novo.');return}p.sh=0;try{localStorage.setItem('cc-pl2',JSON.stringify(PL))}catch(e){}shBtn();toast('Pronto. O link dessa playlist não abre mais.')}
+ function shBtn(){const p=PL.find(x=>x.id===curPl),u=$('plUnshare');if(u)u.style.display=p&&p.sh?'':'none'}
+ const del=$('plDel');if(del&&!$('plShare')){const b=document.createElement('button');b.className='btn';b.id='plShare';b.textContent='Compartilhar';del.parentNode.insertBefore(b,$('plRen'));b.onclick=share;const u=document.createElement('button');u.className='btn';u.id='plUnshare';u.textContent='Parar de compartilhar';u.style.display='none';del.parentNode.insertBefore(u,$('plRen'));u.onclick=unshare}
+ const _openPl=openPl;openPl=function(){const r=_openPl.apply(this,arguments);shBtn();return r};
+ const PQ=(location.search.match(/[?&]pl=([0-9a-f-]{36})/i)||[])[1];let pqDone=false;
+ async function openShared(){if(!PQ||pqDone)return;const c=await db();if(!c)return;pqDone=true;try{history.replaceState(null,'',location.pathname+location.search.replace(/([?&])pl=[^&]*&?/,'$1').replace(/[?&]$/,'')+location.hash)}catch(e){}
+   const mine=PL.find(p=>p.id===PQ);if(mine){openPl(mine.id);return}
+   const {data,error}=await c.rpc('abrir_playlist',{pid:PQ});const r=data&&data[0];if(error||!r){toast('Essa playlist não existe mais.');return}
+   const ms=(Array.isArray(r.musicas)?r.musicas:[]).filter(id=>typeof id==='string'&&sIdx(id)>=0).slice(0,200);r.nome=T(r.nome,60)||'Playlist';
+   dlg(`<h4>${esc(r.nome)}</h4><p style="margin:0 0 12px;color:var(--mut)">Playlist compartilhada com você · ${ms.length} ${ms.length===1?'música':'músicas'}</p><div style="max-height:40vh;overflow:auto;margin-bottom:12px">${ms.map(id=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(songs[sIdx(id)].t)}</b> <small style="color:var(--mut)">${esc(songs[sIdx(id)].a||'')}</small></div>`).join('')}</div><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" id="dC">Agora não</button><button class="btn pri" id="dOk">Salvar na minha biblioteca</button></div>`,()=>{$('dC').onclick=closeDlg;$('dOk').onclick=()=>{const p={id:'p'+Date.now(),name:r.nome,songs:ms};PL.push(p);savePL();renderPls();lists();closeDlg();openPl(p.id);toast('Playlist salva na sua biblioteca.')}})}
+ /* cifras geradas pelo motor: guardadas na conta, só para quem enviou, até a aprovação */
+ const NK=()=>{try{localStorage.setItem('cnr_new',JSON.stringify(songs.filter(x=>x.mine)))}catch(e){}};
+ async function sendCifra(s){if(!s||s.cid||s.g!=='Minhas músicas')return;const c=await db();if(!c)return;
+   const dados={...s};delete dados.cid;const {data,error}=await c.from('cifras').insert({titulo:s.t||'Sem título',artista:s.a||null,dados}).select('id').single();
+   if(!error&&data){s.cid=data.id;s.cst='pendente';NK()}}
+ window.cnrSendCifra=s=>{try{sendCifra(s)}catch(e){}};
+ async function pullCifras(){const c=await db();if(!c)return;const u=me();try{
+   const a=await c.from('cifras').select('id,user_id,titulo,artista,dados,status').eq('user_id',u.id).in('status',['pendente','aprovada']).order('criado_em');const b=await c.rpc('cifras_aprovadas');if(a.error&&b.error)return;let ch=false;
+   const data=(a.data||[]).map(r=>({...r,own:true})).concat((b.data||[]).filter(r=>!(a.data||[]).some(z=>z.id===r.id)).map(r=>({...r,status:'aprovada',own:false})));
+   data.forEach(r=>{const own=r.own;if(!own&&r.status!=='aprovada')return;let x=songs.find(y=>y.cid===r.id);
+     if(own){if(x){if(x.cst!==r.status){x.cst=r.status;ch=true}}else{x={...clean(r.dados),id:'c'+r.id.slice(0,8),cid:r.id,cst:r.status,mine:1,g:'Minhas músicas'};songs.push(x);ch=true}}
+     else if(!x){x={...clean(r.dados),id:'c'+r.id.slice(0,8),cid:r.id,cst:'aprovada',g:'Da comunidade',rasc:1};songs.push(x);ch=true}});
+   if(ch){NK();lists();renderPls()}admBtn()}catch(e){}}
+ /* aprovar cifras (só o Kleber) */
+ async function admBtn(){const box=$('vConta');if(!box)return;let b=$('admCif');if(!(await isAdm())){if(b)b.remove();return}
+   const c=await db();if(!c)return;const {count}=await c.from('cifras').select('id',{count:'exact',head:true}).eq('status','pendente');
+   if(!b){b=document.createElement('button');b.id='admCif';b.className='btn pri';b.style.cssText='width:100%;margin:14px 0 4px';const g=$('gLogin');g.parentNode.insertBefore(b,g.nextSibling);b.onclick=admList}
+   b.textContent='Aprovar cifras enviadas'+(count?` (${count} nova${count>1?'s':''})`:'')}
+ async function admList(){const c=await db();if(!c)return;const {data,error}=await c.from('cifras').select('id,titulo,artista,dados,criado_em').eq('status','pendente').order('criado_em');
+   if(error){toast('Não deu para abrir a lista agora.');return}
+   dlg(`<h4>Cifras para aprovar</h4>${data.length?`<p style="margin:0 0 10px;color:var(--mut)">Aprovada, a cifra aparece para todos. Confira se a música pode entrar no catálogo.</p><div style="max-height:55vh;overflow:auto">${data.map(r=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${esc(r.titulo)}</b><br><small style="color:var(--mut)">${esc(r.artista||'')} · ${new Date(r.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-ver="${r.id}">Ver</button><button class="btn" data-no="${r.id}">Recusar</button><button class="btn pri" data-ok="${r.id}">Aprovar</button></div></div>`).join('')}</div>`:'<p style="color:var(--mut)">Nenhuma cifra esperando aprovação.</p>'}<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" id="dC">Fechar</button></div>`,()=>{
+     $('dC').onclick=closeDlg;const set=async(id,st)=>{const {error}=await c.from('cifras').update({status:st,avaliado_em:new Date().toISOString()}).eq('id',id);toast(error?'Não deu para salvar. Tente de novo.':st==='aprovada'?'Cifra aprovada. Já aparece para todos.':'Cifra recusada.');admList();admBtn()};
+     $('dlgin').querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>set(b.dataset.ok,'aprovada'));$('dlgin').querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>set(b.dataset.no,'recusada'));
+     $('dlgin').querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const r=data.find(x=>x.id===b.dataset.ver);let i=songs.findIndex(y=>y.cid===r.id);if(i<0){songs.push({...clean(r.dados),id:'v'+r.id.slice(0,8),cid:r.id,cst:'pendente',g:'Para aprovar',rasc:1,tmp:1});i=songs.length-1}closeDlg();openSong(i)})})}
+ const _show3=show;show=function(v){const r=_show3.apply(this,arguments);if(v==='conta')admBtn();return r};
+ function purge(){for(let i=songs.length-1;i>=0;i--)if(songs[i].cid)songs.splice(i,1);PL=PL.filter(p=>!UU.test(p.id));gone=[];known=new Set();ADMV=null;try{localStorage.setItem(PL_GONE,'[]');localStorage.setItem('cc-pl2',JSON.stringify(PL))}catch(e){}NK();renderPls();lists()}
+ let lastU=null;window.addEventListener('cnr-user',e=>{const u=e.detail;const own=localStorage.getItem('cnr_owner');if(!u){if(own){purge();localStorage.removeItem('cnr_owner')}lastU=null;return}if(own&&own!==u.id)purge();try{localStorage.setItem('cnr_owner',u.id)}catch(_){}if(lastU===u.id)return;lastU=u.id;pull().then(openShared);pullCifras()});
+}
 show("home");render();show("home");/* link direto para uma música: ?m=<id> (também aceita #m=<id>) */
 (function(){const fold=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
  function want(){let m=null;try{m=new URLSearchParams(location.search).get('m')||new URLSearchParams(location.hash.slice(1)).get('m')}catch(e){}return m?fold(m):null}
