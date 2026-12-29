@@ -2151,7 +2151,7 @@ bassNote=function(name,t,dur){try{const n=notesOf(name);const S=SFB.baixo;if(!n|
  const pop=document.createElement('div');pop.id='bandPop';pop.className='hide';pop.innerHTML='<b>Tocar junto</b><label><input type="checkbox" id="bdDr"> Bateria</label><label><input type="checkbox" id="bdBx"> Baixo</label><small>O instrumento escolhido continua tocando os acordes.</small>';document.body.appendChild(pop);
  const ui=()=>{$('bdDr').checked=BAND.dr;$('bdBx').checked=BAND.bx;const on=BAND.dr||BAND.bx;b.classList.toggle('on',on);b.querySelector('span').textContent='Banda';b.setAttribute('aria-pressed',on)};
  const save=()=>{try{localStorage.setItem('cnr_band',JSON.stringify(BAND))}catch(e){}ui()};
- b.onclick=e=>{e.stopPropagation();ctx();const on=!(BAND.dr||BAND.bx);BAND.dr=on;BAND.bx=on;save();if(window.toast)toast(on?'Banda ligada: bateria, baixo, '+(timbre==='violao'?'piano':'violão')+' e órgão junto com você':'Banda desligada');return;const r=b.getBoundingClientRect();pop.style.top=(r.bottom+6)+'px';const vw=document.documentElement.clientWidth;pop.style.left=Math.max(8,Math.min(vw-212,r.left+r.width/2-100))+'px';pop.classList.toggle('hide')};
+ b.onclick=e=>{e.stopPropagation();ctx();const on=!(BAND.dr||BAND.bx);BAND.dr=on;BAND.bx=on;save();if(window.toast)toast(on?'Banda ligada: bateria, baixo, '+(timbre==='violao'?'piano':'violão')+' e órgão'+(songs[cur]&&songs[cur].mel?', com a melodia':'')+' junto com você':'Banda desligada');return;const r=b.getBoundingClientRect();pop.style.top=(r.bottom+6)+'px';const vw=document.documentElement.clientWidth;pop.style.left=Math.max(8,Math.min(vw-212,r.left+r.width/2-100))+'px';pop.classList.toggle('hide')};
  $('bdDr').onchange=e=>{BAND.dr=e.target.checked;save()};$('bdBx').onchange=e=>{BAND.bx=e.target.checked;save()};
  document.addEventListener('click',e=>{if(!pop.contains(e.target)&&e.target!==b)pop.classList.add('hide')});window.addEventListener('scroll',()=>pop.classList.add('hide'),{passive:true});ui()})();
 /* modo simples: acorde grande, desenho, próximo acorde, compassos acendendo, contagem */
@@ -2243,6 +2243,13 @@ function grooveBeat(){const s=songs[cur];if(!s||s.groove!=='samba'||!actx||!play
   const TP=[[1,0,1,1],[0,1,1,0],[1,0,1,1],[0,1,0,1]][b];TP.forEach((on,i)=>{if(on)splay('bat','snare',t0+i*x,.18,1.7)})}}
 {const _bb2=bandBeat;bandBeat=function(){const s=songs[cur];if(s&&s.groove==='samba'&&BAND.dr){BAND.dr=false;try{_bb2.apply(this,arguments)}finally{BAND.dr=true}}else _bb2.apply(this,arguments)}}
 {const _t2=tick;tick=function(){_t2.apply(this,arguments);try{grooveBeat()}catch(e){}}}
+/* melodia na Banda (só domínio público): Amazing Grace, rascunho para conferir */
+{const D4=62,E4=64,G4=67,A4=69,B4=71,D5=74;const M={1:[[D4,2,1]],2:[[G4,0,2],[B4,2,.5],[G4,2.5,.5]],3:[[B4,0,2],[A4,2,1]],4:[[G4,0,2],[E4,2,1]],5:[[D4,0,2],[D4,2,1]],6:[[G4,0,2],[B4,2,.5],[G4,2.5,.5]],7:[[B4,0,2],[A4,2,1]],8:[[D5,0,3]],9:[[D5,0,2],[B4,2,1]],10:[[D5,0,2],[B4,2,.5],[G4,2.5,.5]],11:[[B4,0,2],[A4,2,1]],12:[[G4,0,2],[E4,2,1]],13:[[D4,0,2],[D4,2,1]],14:[[G4,0,2],[B4,2,.5],[G4,2.5,.5]],15:[[B4,0,2],[A4,2,1]],16:[[G4,0,3]]};
+ songs.forEach(x=>{if(x.id==='hino-amazing-grace')x.mel={1:M},x.melRasc=1})}
+function melNote(m,t,dur){const S=SFB.piano;if(!S)return;const keys=Object.keys(S).map(Number);let k=keys[0];keys.forEach(x=>{if(Math.abs(x-m)<Math.abs(k-m))k=x});splay('piano',k,t,.55,2**((m-k)/12),Math.max(.25,dur))}
+function melBeat(){const s=songs[cur];if(!s||!s.mel||!(BAND.dr||BAND.bx)||!actx||!playing||!sfReady)return;const q=seq(),st=q[pos];if(!st)return;const sm=s.mel[st.si];if(!sm)return;const notes=sm[st.mi];if(!notes)return;const t0=(typeof SCHED_T==='number'&&SCHED_T)?SCHED_T:actx.currentTime+.02;const bs=60/s.bpm;const k=tr('C')==='C'?0:(['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'].indexOf(tr('C'))+12)%12;const sh=k>6?k-12:k;
+ notes.forEach(([m,b,d])=>{if(b>=st.b&&b<st.b+1)melNote(m+sh,t0+(b-st.b)*bs,d*bs*.95)})}
+{const _t3=tick;tick=function(){_t3.apply(this,arguments);try{melBeat()}catch(e){}}}
 show("home");render();show("home");document.body.classList.toggle('incifra',view==='cifra');["spIn","spNew"].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById("splash").classList.add("out");maybeTour()});
 }
 </script>
