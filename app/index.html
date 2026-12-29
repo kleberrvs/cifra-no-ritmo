@@ -2578,7 +2578,7 @@ songs.forEach(x=>{if(!x.hino)try{cnrRepeats(x)}catch(e){}});
 (function(){const v0=()=>[-1,-1,-1,-1,-1,-1];let V=v0(),BASE=1;let MY=[];try{MY=JSON.parse(localStorage.getItem('cnr_myc')||'[]')}catch(e){}
  const box=document.createElement('div');box.className='myc';box.innerHTML=`<h2>Criar meu acorde</h2><p class="sub">Toque nas casas para marcar os dedos. Toque acima do braço para alternar corda solta (o) ou não tocar (x).</p>
  <div class="mycw"><div id="mycG"></div><div class="mycr"><label>Casa inicial <select id="mycB">${Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}ª</option>`).join('')}</select></label><label>Nome <input id="mycN" maxlength="14" placeholder="ex.: Am7"></label><small id="mycS"></small><div class="mycb"><button id="mycO" type="button">Ouvir</button><button id="mycL" type="button">Limpar</button><button id="mycV" type="button" class="pri">Salvar</button></div></div></div><h3 id="mycH">Meus acordes</h3><div class="tabg" id="mycList"></div>`;
- const g=$('tabG');if(!g)return;g.after(box);
+ const g=$('tabG');if(!g)return;g.after(box);const sc=document.createElement('button');sc.type='button';sc.className='mycgo';sc.innerHTML='<span>✍️ Criar meu acorde</span><i>›</i>';const host=$('vAcordes')||g.parentNode;const ref=host.querySelector('h1,h2');(ref&&ref.parentNode===host?ref:host.firstElementChild).after(sc);sc.onclick=()=>box.scrollIntoView({behavior:'smooth',block:'start'});
  const SN=['E','A','D','G','B','E'];const dx=34,dy=40,x0=34,y0=40;
  function pcs(){return [...new Set(V.map((f,i)=>f<0?null:(TUN[i]+f)%12).filter(x=>x!==null))]}
  function guess(){const P=pcs();if(P.length<2)return '';const set=new Set(P);const low=V.findIndex(f=>f>=0);const bass=low<0?null:(TUN[low]+V[low])%12;let best='';
@@ -2591,7 +2591,7 @@ songs.forEach(x=>{if(!x.hino)try{cnrRepeats(x)}catch(e){}});
    for(let r=1;r<=5;r++){const fr=BASE-1+r;const on=f===fr;o+=`<g data-c="${c}" data-f="${fr}" class="mych"><rect x="${x0+c*dx-16}" y="${y0+(r-1)*dy+2}" width="32" height="${dy-4}" fill="transparent"/>${on?`<circle cx="${x0+c*dx}" cy="${y0+(r-.5)*dy}" r="13" fill="#2f6bff"/>`:''}</g>`}
    o+=`<text x="${x0+c*dx}" y="${y0+dy*5+18}" text-anchor="middle" font-size="11" fill="#8a95ad">${SN[c]}</text>`}
   o+='</svg>';$('mycG').innerHTML=o;$('mycG').querySelectorAll('.mych').forEach(e=>e.onclick=()=>{const c=+e.dataset.c,f=+e.dataset.f;if(f===0)V[c]=V[c]===0?-1:0;else V[c]=V[c]===f?-1:f;draw()});
-  const gs=guess();$('mycS').textContent=gs?`Parece com: ${gs}`:(pcs().length?'Acorde personalizado':'');if(gs&&!$('mycN').dataset.typed)$('mycN').value=gs}
+  const gs=guess();$('mycS').textContent=gs?`Parece com: ${gs}`:(pcs().length?'Acorde personalizado':'');if(!$('mycN').dataset.typed)$('mycN').value=gs||''}
  function hear(){let a=null;try{if(typeof ctx==='function')ctx();a=actx}catch(e){}if(!a)return;const t=a.currentTime+.03;V.forEach((f,i)=>{if(f<0)return;const m=TUN[i]+f;const fq=440*Math.pow(2,(m-69)/12);const o=a.createOscillator(),gn=a.createGain();o.type='triangle';o.frequency.value=fq;const st=t+i*.04;gn.gain.setValueAtTime(0,st);gn.gain.linearRampToValueAtTime(.18,st+.01);gn.gain.exponentialRampToValueAtTime(.001,st+1.8);o.connect(gn).connect(a.destination);o.start(st);o.stop(st+1.9)})}
  function list(){$('mycH').style.display=MY.length?'':'none';$('mycList').innerHTML=MY.map((c,i)=>{const fr=c.v.filter(f=>f>0);return `<div class="tabc myci"><b>${esc(c.n)}</b>${guitarSVG(c.n,{v:c.v,mn:fr.length?Math.min(...fr):1,mx:fr.length?Math.max(...fr):1})}<button data-x="${i}" aria-label="Apagar ${esc(c.n)}">Apagar</button></div>`}).join('');
   $('mycList').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{MY.splice(+b.dataset.x,1);try{localStorage.setItem('cnr_myc',JSON.stringify(MY))}catch(e){}list()})}
@@ -2605,7 +2605,14 @@ songs.forEach(x=>{if(!x.hino)try{cnrRepeats(x)}catch(e){}});
  const n=(sch.querySelector('.schh span')||{}).textContent||'';let t=box.querySelector('.schtg');if(!t){t=document.createElement('button');t.className='schtg';box.prepend(t);t.onclick=()=>{open=!open;sChordsUI()}}
  t.innerHTML=`<span>${open?'Esconder os acordes':'Ver os acordes desta música'}</span><small>${n}</small><i>${open?'▴':'▾'}</i>`;sch.style.display=open?'':'none'};
  const _o=openSong;openSong=function(){open=false;return _o.apply(this,arguments)}})();
-show("home");render();show("home");document.body.classList.toggle('incifra',view==='cifra');["spIn","spNew"].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById("splash").classList.add("out");if(window.cnrAuth&&window.cnrAuth.ok()){window.cnrAuth.open(id==="spNew"?"cad":"in")}else maybeTour()});
+show("home");render();show("home");/* link direto para uma música: ?m=<id> (também aceita #m=<id>) */
+(function(){const fold=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ function want(){let m=null;try{m=new URLSearchParams(location.search).get('m')||new URLSearchParams(location.hash.slice(1)).get('m')}catch(e){}return m?fold(m):null}
+ window.cnrSongLink=id=>(/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://kleberrvs.github.io/cifra-no-ritmo/app/')+'?m='+id;
+ function go(){const m=want();if(!m)return;let i=songs.findIndex(x=>x.id===m);if(i<0)i=songs.findIndex(x=>fold(x.t)===m);if(i<0)return;
+  try{const sp=$('splash');if(sp)sp.style.display='none';const tu=$('tour');if(tu)tu.classList.add('hide')}catch(e){}openSong(i)}
+ setTimeout(go,60)})();
+document.body.classList.toggle('incifra',view==='cifra');["spIn","spNew"].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById("splash").classList.add("out");if(window.cnrAuth&&window.cnrAuth.ok()){window.cnrAuth.open(id==="spNew"?"cad":"in")}else maybeTour()});
 }
 </script>
 <style id="fix2">
@@ -2815,5 +2822,7 @@ body.cbOn #main,body.cbOn main{padding-bottom:calc(150px + env(safe-area-inset-b
 .myci button{margin-top:6px;border:0;background:none;color:#c0392b;font-weight:700;font-size:13px}#mycH{margin:18px 0 8px}</style>
 
 <style>.schtg{display:flex;align-items:center;gap:10px;width:calc(100% - 32px);max-width:560px;margin:18px auto 8px;background:#fff;border:0;border-radius:18px;padding:14px 16px;box-shadow:0 4px 14px #1d2b5512;font-weight:800;color:#12182b;text-align:left}.schtg span{flex:1}.schtg small{color:#5a6684;font-weight:600}.schtg i{font-style:normal;color:#2f6bff}</style>
+<style>.mycgo{display:flex;align-items:center;width:100%;margin:10px 0 14px;background:#fff;border:1.5px solid #2f6bff33;border-radius:16px;padding:13px 16px;font-weight:800;color:#1d4fd8;text-align:left}.mycgo span{flex:1}.mycgo i{font-style:normal;font-size:20px}</style>
+<style>.myc{scroll-margin-top:84px}</style>
 </body>
 </html>
