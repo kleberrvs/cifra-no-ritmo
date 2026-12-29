@@ -2250,9 +2250,9 @@ function melNote(m,t,dur){const S=SFB.piano;if(!S)return;const keys=Object.keys(
 function melBeat(){const s=songs[cur];if(!s||!s.mel||!(BAND.dr||BAND.bx)||!actx||!playing||!sfReady)return;const q=seq(),st=q[pos];if(!st)return;const sm=s.mel[st.si];if(!sm)return;const notes=sm[st.mi];if(!notes)return;const t0=(typeof SCHED_T==='number'&&SCHED_T)?SCHED_T:actx.currentTime+.02;const bs=60/s.bpm;const k=tr('C')==='C'?0:(['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'].indexOf(tr('C'))+12)%12;const sh=k>6?k-12:k;
  notes.forEach(([m,b,d])=>{if(b>=st.b&&b<st.b+1)melNote(m+sh,t0+(b-st.b)*bs,d*bs*.95)})}
 {const _t3=tick;tick=function(){_t3.apply(this,arguments);try{melBeat()}catch(e){}}}
-/* AULAS CURTAS v2: 16 aulas de cerca de 1 minuto, em 5 etapas.
-   Cada aula tem uma ideia, um exemplo que toca (compassos de uma música do app) e uma pergunta.
-   Colar no script principal antes da linha de início (show home + render). */
+/* AULAS CURTAS v3: 7 aulas de cerca de 3 minutos, cada uma em 2 ou 3 passos.
+   Cada passo tem uma ideia, um exemplo que toca (compassos de uma música do app) e uma pergunta.
+   Colar no script principal, logo antes da linha de início do app. */
 (function(){
 const EVC='eu-vou-construir',GES='grande-e-o-senhor',TR='tive-razao',ECS='ele-continua',AG='hino-amazing-grace';
 /* id: música | sec: parte onde a prática abre | m: compassos do exemplo | op: respostas | ok: índice da certa | nl: nome nos livros */
@@ -2322,29 +2322,41 @@ const L=[
  txt:'Se ficou alto ou baixo para quem canta, mude o tom. Todos os acordes andam a mesma distância, e os tempos continuam iguais.',
  q:'Você sobe o tom. O que muda?',op:['Só os acordes','Só os tempos','Os acordes e os tempos'],ok:0,ex:'As bolinhas ficam no mesmo lugar. Só os nomes dos acordes mudam.',
  nl:'Transposição.',pr:'Na cifra, suba o tom duas vezes e toque o refrão de novo.'},
-{t:'Tocar com a banda',id:GES,sec:'REFRÃO 1',m:['G','Bm7','C',[['Am',2],['D',2]],'G','Bm7',[['C',2],['G/B',2]],[['Am',2],['F',2]]],
- txt:'Alguém conta 1, 2, 3, 4 em voz alta e todos entram juntos no 1 seguinte. Se você errar um acorde, não pare: espere o próximo 1 e volte.',
+{t:'A contagem de entrada',id:GES,sec:'REFRÃO 1',m:['G','Bm7'],cin:1,
+ txt:'Antes de tocar, alguém conta um compasso inteiro em voz alta, na velocidade da música: 1, 2, 3, 4. Todos entram juntos logo depois. Ouça a contagem no exemplo.',
+ q:'Depois do 1, 2, 3, 4, quando a banda entra?',op:['No tempo 1 seguinte','Junto com o 4','No tempo 3'],ok:0,ex:'A contagem ocupa um compasso. A música começa no 1 do próximo.',
+ nl:'Contagem de entrada.',pr:''},
+{t:'Errou? Volte no 1',id:GES,sec:'REFRÃO 1',m:['G','Bm7','C',[['Am',2],['D',2]],'G','Bm7',[['C',2],['G/B',2]],[['Am',2],['F',2]]],cin:1,
+ txt:'Se você errar um acorde, não pare. A banda continua. Siga contando, espere o próximo tempo 1 e volte ali.',
  q:'Você errou no tempo 3. O que faz?',op:['Para e recomeça','Volta no próximo tempo 1','Toca mais rápido'],ok:1,ex:'A banda segue. O próximo 1 é o ponto de encontro.',
- nl:'Contagem de entrada.',pr:'Ligue o botão Banda na cifra e toque o refrão inteiro sem parar.'}];
-const ETAPAS=[['Ler a cifra','capvio',4],['Dividir o compasso','baquetas',3],['A fórmula do compasso','metronomo',3],['O caminho da música','sabmic',2],['Tocar no ritmo','baquetas',4]];
+ nl:'Tempo forte, o apoio de quem toca junto.',pr:'Ligue o botão Banda na cifra e toque o refrão inteiro sem parar.'}];
+/* p: passos (índices de L) | o último passo diz onde a prática abre */
+const AU=[{t:'Ler a cifra',p:[0,1,2]},{t:'Dividir o compasso',p:[4,5,6]},{t:'Contar em 4 e em 3',p:[7,8,9]},{t:'O caminho da música',p:[10,11]},{t:'Baixo do acorde e troca de tom',p:[3,14]},{t:'Metrônomo e contratempo',p:[12,13]},{t:'Tocar com a banda',p:[15,16]}];
+const ETAPAS=[['Primeiros passos','capvio',3],['Entender a música','sabmic',2],['Tocar no ritmo','baquetas',2]];
 
 /* troca as aulas e a jornada; a música é achada pelo id, não pela posição */
-AULAS.length=0;L.forEach(a=>{AULAS.push(Object.defineProperty(Object.assign({d:'1 min'},a,{exp:a.ex,ex:a.pr}),'s',{get(){return Math.max(0,sIdx(a.id))}}))});
+AULAS.length=0;AU.forEach(a=>{const u=L[a.p[a.p.length-1]];AULAS.push(Object.defineProperty({t:a.t,d:'3 min',p:a.p,id:u.id,sec:u.sec,txt:'',ex:u.pr},'s',{get(){return Math.max(0,sIdx(u.id))}}))});
 JV.length=0;{let k=0;ETAPAS.forEach(([st,p,n])=>JV.push({st,p,n:Array.from({length:n},()=>({a:k++}))}))}
-/* progresso das 6 aulas antigas vai para as novas equivalentes, uma vez só */
-try{if(!localStorage.getItem('cnr_aulas_v')){const M=[[0,1],[2,4],[10,11],[12],[14],[15]];const o=LDONE.slice();LDONE.length=0;o.forEach(i=>(M[i]||[]).forEach(x=>{if(!LDONE.includes(x))LDONE.push(x)}));saveL();
- const r=localStorage.getItem('cnr_rate');if(r){localStorage.setItem('cnr_rate_v1',r);localStorage.removeItem('cnr_rate')}localStorage.setItem('cnr_aulas_v','2')}}catch(e){}
-{const n=document.querySelector('#vLearn .note');if(n)n.remove();const p=document.querySelector('#vLearn .lhero .sub');if(p)p.textContent='Uma ideia por aula, em cerca de 1 minuto. Ouça o exemplo, responda e pratique na música.'}
+/* passos já acertados */
+let SD=[];try{SD=JSON.parse(localStorage.getItem('cnr_passos')||'[]')}catch(e){}
+const saveSD=()=>{try{localStorage.setItem('cnr_passos',JSON.stringify(SD))}catch(e){}};
+/* progresso de versões anteriores vai para as aulas equivalentes, uma vez só */
+try{const V=localStorage.getItem('cnr_aulas_v');if(V!=='3'){const o=LDONE.slice();LDONE.length=0;
+ if(V==='2'){SD=o.map(i=>i===15?[15,16]:[i]).flat();saveSD();AU.forEach((a,i)=>{if(a.p.every(x=>SD.includes(x)))LDONE.push(i)})}
+ else{const M=[0,1,3,5,4,6];o.forEach(i=>{if(M[i]!=null&&!LDONE.includes(M[i]))LDONE.push(M[i])});const r=localStorage.getItem('cnr_rate');if(r)localStorage.setItem('cnr_rate_v1',r)}
+ localStorage.removeItem('cnr_rate');saveL();localStorage.setItem('cnr_aulas_v','3')}}catch(e){}
+{const n=document.querySelector('#vLearn .note');if(n)n.remove();const p=document.querySelector('#vLearn .lhero .sub');if(p)p.textContent='7 aulas de cerca de 3 minutos. Ouça o exemplo, responda e pratique na música.'}
 
 /* tocador do exemplo */
 const box=document.createElement('div');box.id='aLive';$('aVid').after(box);const quiz=document.createElement('div');quiz.id='aQuiz';box.after(quiz);
 const nl=document.createElement('p');nl.id='aNl';quiz.after(nl);
+const nav=document.createElement('div');nav.id='aPass';$('aTxt').before(nav);let ps=0;
 let on=false,tm=null,bpm=60,sh=0,A=null;
 const ct=c=>{const k=shift;shift=sh;try{return tr(c)}finally{shift=k}};
 const nice=c=>/N\.?C/.test(c)?'Pausa':ct(c);
 function stopEx(){on=false;clearTimeout(tm);const b=$('axPlay');if(b){b.innerHTML=ICO(0);b.setAttribute('aria-label','Ouvir o exemplo')}box.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));const c=$('axNum');if(c)c.textContent=''}
 const ICO=p=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">${p?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4l13 8-13 8z"/>'}</svg><span>${p?'Parar':'Ouvir'}</span>`;
-function steps(){const B=(A.sig||[4,4])[0],o=[];for(let r=0;r<(A.rep||1);r++)A.m.forEach((m,mi)=>{const P=norm(m,B),tot=P.reduce((s,x)=>s+x[1],0);let b=0;P.forEach(([c,n])=>{for(let j=0;j<n;j++){o.push({mi,b,c,n,first:j===0,num:B-tot+b+1,r});b++}})});return o}
+function steps(){const B=(A.sig||[4,4])[0],o=[];if(A.cin)for(let k=0;k<B;k++)o.push({mi:-1,b:k,c:'N.C.',n:1,first:false,num:k+1,r:0});for(let r=0;r<(A.rep||1);r++)A.m.forEach((m,mi)=>{const P=norm(m,B),tot=P.reduce((s,x)=>s+x[1],0);let b=0;P.forEach(([c,n])=>{for(let j=0;j<n;j++){o.push({mi,b,c,n,first:j===0,num:B-tot+b+1,r});b++}})});return o}
 function beat(t,strong,soft){if(htmlSnd||!actx||actx.state!=='running')return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=strong?1600:1050;const v=soft?.09:.24;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.06)}
 function playEx(){if(playing)pause();ctx();on=true;const b=$('axPlay');b.innerHTML=ICO(1);b.setAttribute('aria-label','Parar o exemplo');const S=steps();let i=0,aT=null,nx=performance.now();
  const lp=()=>{if(!on)return;if(i>=S.length){stopEx();return}const s=S[i++],bs=60/bpm,wa=!!(window.waOK&&waOK());let t=0,dl=0;
@@ -2352,11 +2364,11 @@ function playEx(){if(playing)pause();ctx();on=true;const b=$('axPlay');b.innerHT
   if(wa){beat(t,s.num===1);if(A.sub)beat(t+bs/2,false,true)}
   if(s.first&&!/N\.?C/.test(s.c)){const k=shift,so=somOn;shift=sh;somOn=true;SCHED_T=wa?t:null;try{strum(s.c,bs,s.n)}catch(e){}finally{shift=k;somOn=so;SCHED_T=null}}
   setTimeout(()=>{if(!on)return;box.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));const q=box.querySelector(`[data-m="${s.mi}"]`);if(q){q.classList.add('on');const d=q.querySelectorAll('.axd i')[s.b];if(d)d.classList.add('on')}
-   $('axNum').textContent=s.num+(A.rep?' · '+(s.r+1)+'ª vez':'')},dl);
+   $('axNum').textContent=s.num+(s.mi<0?' · conta':A.rep?' · '+(s.r+1)+'ª vez':'')},dl);
   if(A.sub)setTimeout(()=>{if(on)$('axNum').textContent='e'},dl+bs*500);
   if(wa){aT+=bs;tm=setTimeout(lp,Math.max(0,(aT-actx.currentTime)*1000-250))}else{nx+=bs*1000;const n=performance.now();if(nx<n-200)nx=n;tm=setTimeout(lp,Math.max(0,nx-n))}};lp()}
 function bars(){const B=(A.sig||[4,4])[0];return A.m.map((m,mi)=>`<div class="axb" data-m="${mi}">${norm(m,B).map(([c,n],pi)=>`<div style="flex:${n}"><b class="${/N\.?C/.test(c)?'p':''}">${esc(nice(c))}</b><span class="axd">${Array.from({length:n},(_,d)=>`<i class="${pi===0&&d===0&&!(norm(m,B).reduce((s,x)=>s+x[1],0)<B)?'d1':''}"></i>`).join('')}</span></div>`).join('')}</div>`).join('')}
-function draw(){const s=songs[A.s],B=A.sig||[4,4],two=A.m.length<=2;
+function draw(){const s=songs[Math.max(0,sIdx(A.id))],B=A.sig||[4,4],two=A.m.length<=2;
  box.innerHTML=`<div class="axh"><div><small>Exemplo do app</small><b>${esc(s.t)}</b><span>${esc(A.lab||A.sec)} · ${B.join('/')}${A.rep?` · <em>tocar ${A.rep}x</em>`:''}</span></div><strong id="axNum" aria-live="off"></strong></div>
  <div class="axg${two?' two':''}" id="axG">${bars()}</div>
  <div class="axc"><button id="axPlay" aria-label="Ouvir o exemplo">${ICO(0)}</button>${A.ctl==='tom'?`<div class="axs"><button id="axDn" aria-label="Descer meio tom">−</button><span id="axV"></span><button id="axUp" aria-label="Subir meio tom">+</button></div>`:`<div class="axs"><button id="axDn" aria-label="Mais devagar">−</button><span id="axV"></span><button id="axUp" aria-label="Mais rápido">+</button></div>`}</div>`;
@@ -2364,19 +2376,26 @@ function draw(){const s=songs[A.s],B=A.sig||[4,4],two=A.m.length<=2;
  $('axPlay').onclick=()=>on?stopEx():playEx();
  const step=d=>{if(A.ctl==='tom'){sh=Math.max(-6,Math.min(6,sh+d));$('axG').innerHTML=bars()}else bpm=Math.max(40,Math.min(140,bpm+d*4));v()};
  $('axDn').onclick=()=>step(-1);$('axUp').onclick=()=>step(1)}
-function drawQuiz(){const i=aCur;quiz.innerHTML=`<b>${esc(A.q)}</b><div class="aqo">${A.op.map((o,k)=>`<button data-k="${k}">${esc(o)}</button>`).join('')}</div><p class="aqr" role="status"></p>`;
- const r=quiz.querySelector('.aqr'),bs=[...quiz.querySelectorAll('button')];
- const right=()=>{bs.forEach((b,k)=>{b.disabled=true;b.classList.toggle('ok',k===A.ok);b.classList.remove('no')});r.className='aqr ok';r.textContent='Isso! '+A.exp};
- bs.forEach((b,k)=>b.onclick=()=>{if(k!==A.ok){b.classList.add('no');r.className='aqr no';r.textContent='Ainda não. Ouça o exemplo de novo e conte as bolinhas.';if(A.ctl||A.id===GES&&A.m.length===8)r.textContent='Ainda não. Leia a explicação de novo e tente outra.';return}
-  if(!LDONE.includes(i)){LDONE.push(i);saveL();const x=openAula;x(i,1);return}right()});
- if(LDONE.includes(i))right()}
-{const _o=openAula;openAula=function(i,keep){i=Math.max(0,Math.min(AULAS.length-1,i));const top=$('main').scrollTop;stopEx();A=AULAS[i];_o(i);if(!keep||!box.firstChild||box.dataset.i!==String(i)){bpm=A.bpm||songs[A.s].bpm;sh=0;draw();box.dataset.i=i}drawQuiz();nl.innerHTML='<b>Nos livros:</b> '+esc(A.nl);$('aStep').textContent=`${etapaDe(i)} · aula ${i+1} de ${AULAS.length}`;$('aVid').style.display='none';if(keep)$('main').scrollTop=top}}
-function etapaDe(i){let k=0;for(const [st,,n] of ETAPAS){k+=n;if(i<k)return st}return ''}
+function drawQuiz(){const id=AULAS[aCur].p[ps],last=ps===AULAS[aCur].p.length-1;quiz.innerHTML=`<b>${esc(A.q)}</b><div class="aqo">${A.op.map((o,k)=>`<button data-k="${k}">${esc(o)}</button>`).join('')}</div><p class="aqr" role="status"></p>${last?'':'<button id="aqNext" class="hide">Continuar</button>'}`;
+ const r=quiz.querySelector('.aqr'),bs=[...quiz.querySelectorAll('.aqo button')];
+ const right=()=>{bs.forEach((b,k)=>{b.disabled=true;b.classList.toggle('ok',k===A.ok);b.classList.remove('no')});r.className='aqr ok';r.textContent='Isso! '+A.ex;const n=$('aqNext');if(n){n.classList.remove('hide');n.onclick=()=>goStep(ps+1)}};
+ bs.forEach((b,k)=>b.onclick=()=>{if(k!==A.ok){b.classList.add('no');r.className='aqr no';r.textContent='Ainda não. Leia a explicação, ouça o exemplo e tente outra.';return}
+  if(!SD.includes(id)){SD.push(id);saveSD()}
+  const i=aCur;if(AULAS[i].p.every(x=>SD.includes(x))&&!LDONE.includes(i)){LDONE.push(i);saveL();toast('Aula '+(i+1)+' concluída');openAula(i,1);return}drawNav();right()});
+ if(SD.includes(id)||LDONE.includes(aCur))right()}
+const openTo=()=>{const p=AULAS[aCur].p;if(LDONE.includes(aCur))return p.length-1;const k=p.findIndex(x=>!SD.includes(x));return k<0?p.length-1:k};
+function drawNav(){const p=AULAS[aCur].p,mx=openTo();nav.innerHTML=`<div class="apb">${p.map((x,k)=>`<button data-k="${k}" class="${k===ps?'cur':''}${k<ps||SD.includes(x)||LDONE.includes(aCur)?' done':''}" ${k>mx?'disabled':''} aria-label="Passo ${k+1}: ${esc(L[x].t)}"${k===ps?' aria-current="step"':''}><i></i></button>`).join('')}</div><small>Passo ${ps+1} de ${p.length}</small><h2>${esc(A.t)}</h2>`;nav.querySelectorAll('button').forEach(b=>b.onclick=()=>goStep(+b.dataset.k))}
+function goStep(k,keep){stopEx();const p=AULAS[aCur].p;ps=Math.max(0,Math.min(p.length-1,k));A=L[p[ps]];if(!keep){bpm=A.bpm||songs[sIdx(A.id)].bpm;sh=0;draw()}drawNav();$('aTxt').textContent=A.txt;drawQuiz();nl.innerHTML='<b>Nos livros:</b> '+esc(A.nl);
+ const last=ps===p.length-1;document.querySelector('#vAula .abox').style.display=last?'':'none';$('aRate').style.display=last?'':'none';if(!keep)$('main').scrollTop=0}
+{const _o=openAula;openAula=function(i,keep){i=Math.max(0,Math.min(AULAS.length-1,i));const top=$('main').scrollTop;stopEx();const same=keep&&aCur===i;_o(i);$('aVid').style.display='none';$('aStep').textContent=`Aula ${i+1} de ${AULAS.length} · ${AULAS[i].d}`;goStep(same?ps:LDONE.includes(i)?0:openTo(),same);if(same)$('main').scrollTop=top}}
 {const _s=show;show=function(v){if(v!=='aula'&&on)stopEx();return _s.apply(this,arguments)}}
 /* praticar: abre a música já na parte da aula */
 {const g=$('aGo'),_g=g.onclick;g.onclick=function(e){stopEx();const a=AULAS[aCur];_g.call(this,e);const si=songs[cur].secs.findIndex(x=>x.n===a.sec);if(si>=0){pos=seq().findIndex(x=>x.si===si);paint();pos--;const h=document.querySelector('#b'+si+'_0');if(h)setTimeout(()=>h.scrollIntoView({block:'center'}),80)}}}
 const st=document.createElement('style');st.textContent=`
-#aT{text-wrap:balance}
+#aT{text-wrap:balance}#vAula #aStep{text-transform:none;letter-spacing:0}
+#aPass{margin:4px 0 6px}#aPass small{display:block;margin-top:2px;font-size:13px;font-weight:700;color:#5a6480}#aPass h2{margin:2px 0 0;font-size:20px;line-height:1.25;color:#121a33;text-wrap:balance}
+.apb{display:flex;gap:6px}.apb button{flex:1;height:32px;padding:0;border:0;background:none;cursor:pointer}.apb button:disabled{cursor:default}.apb i{display:block;height:6px;border-radius:99px;background:#d5deef}.apb .done i{background:#9ec0ff}.apb .cur i{background:var(--blue)}
+#aqNext{width:100%;min-height:50px;margin-top:14px;border:0;border-radius:99px;background:var(--blue);color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer}#aqNext.hide{display:none}
 #aLive{background:#fff;border-radius:20px;box-shadow:0 4px 14px #1d2b5512;padding:16px;margin-top:14px}
 #vAula{display:flex;flex-direction:column}#vAula.hide{display:none}#vAula>.pback{align-self:flex-start}
 #vAula #aTxt{order:0;margin:0 0 2px}#vAula>.pback,#aStep,#aT{order:-1}#aLive,#aQuiz,#aNl,#vAula .abox,#aRate{order:1}
