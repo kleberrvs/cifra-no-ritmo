@@ -2415,6 +2415,25 @@ const st=document.createElement('style');st.textContent=`
 @media (max-width:380px){.axb b{font-size:17px}.axd{gap:4px}.axd i{width:9px;height:9px}}`;document.head.appendChild(st);
 })();
 
+/* correções automáticas para músicas enviadas (antes de arrumar): ii-V-I, corte das partes e intro */
+{const PC={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
+ const rp=c=>{const m=String(c).match(/^([A-G][#b]?)(.*?)(\/.*)?$/);return m&&PC[m[1]]!=null?{r:PC[m[1]],root:m[1],q:m[2]||'',bass:m[3]||''}:null};
+ const isMin=q=>/^m(?!aj)/.test(q),isDom7=q=>/^7/.test(q),isPlain=q=>q==='';
+ const flatS=(sec)=>{const B=(sec.sig||[4,4])[0];const out=[];sec.m.forEach((b,mi)=>{if(typeof b==='string')out.push({mi,k:-1,c:b});else if(Array.isArray(b))b.forEach((x,k)=>out.push({mi,k,c:x[0]}))});return out};
+ const setC=(sec,it,c)=>{if(it.k<0)sec.m[it.mi]=c;else sec.m[it.mi][it.k]=[c,sec.m[it.mi][it.k][1]]};
+ function preFix(s){if(!s||!Array.isArray(s.secs))return;
+  // 1) D7 G C -> Dm7 G7 C (ii-V-I): dominante seguido de tríade maior uma quarta acima que resolve mais uma quarta acima
+  const K=rp(s.key||'');const all=[];s.secs.forEach(sec=>flatS(sec).forEach(it=>all.push([sec,it])));
+  for(let i=0;i+2<all.length;i++){const a=rp(all[i][1].c),b=rp(all[i+1][1].c),c=rp(all[i+2][1].c);if(!a||!b||!c)continue;
+   if(K&&c.r===K.r&&b.r!==K.r&&(b.r-a.r+12)%12===5&&(c.r-b.r+12)%12===5&&isDom7(a.q)&&isPlain(b.q)&&!isMin(c.q)&&!a.bass&&!b.bass){setC(all[i][0],all[i][1],a.root+'m7');setC(all[i+1][0],all[i+1][1],b.root+'7')}}
+  const J=JSON.stringify;
+  // 2) parte que termina 2 compassos antes: se a próxima começa continuando o padrão de 4, puxa os compassos de volta
+  for(let i=0;i+1<s.secs.length;i++){const A=s.secs[i],Bs=s.secs[i+1];if(J(A.sig)!==J(Bs.sig)||A.l||Bs.l)continue;const L=A.m.length;const r=L%4;if(L<6||r===0||Bs.m.length<=4-r)continue;let ok=true;for(let k=0;k<4-r;k++)if(J(Bs.m[k])!==J(A.m[L-4+k]))ok=false;if(ok){A.m=A.m.concat(Bs.m.splice(0,4-r))}}
+  // 3) intro com acordes demais: se o começo da estrofe aparece dentro da intro, a intro fica só com esse trecho
+  const it=s.secs.findIndex(x=>/^INTRO/i.test(String(x.n||'')));const es=s.secs.findIndex((x,i)=>i>it&&/ESTROFE|VERSO/i.test(String(x.n||'')));
+  if(it>=0&&es>it){const I=s.secs[it],E=s.secs[es];const n=Math.min(4,E.m.length);if(I.m.length>n){const pat=E.m.slice(0,n).map(x=>J(x));for(let k=0;k+n<=I.m.length;k++){if(I.m.slice(k,k+n).every((x,q)=>J(x)===pat[q])){I.m=I.m.slice(k,k+n);I.l=I.l||'Instrumental';break}}}}
+ }
+ const _ts=tidySong;tidySong=function(s){if(s&&!s.tidy)try{preFix(s)}catch(e){}return _ts(s)};window._preFix=preFix}
 show("home");render();show("home");document.body.classList.toggle('incifra',view==='cifra');["spIn","spNew"].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById("splash").classList.add("out");maybeTour()});
 }
 </script>
