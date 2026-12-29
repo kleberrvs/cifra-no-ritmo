@@ -1360,7 +1360,7 @@ const TIMB={violao:'Violão',piano:'Piano',teclado:'Teclado'};
 let timbre=localStorage.getItem('cnr_timbre')||'violao';if(!TIMB[timbre])timbre='violao';
 const SFB={};const SR2=22050;let sfReady=false;
 (async()=>{try{const oc=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,SR2);
- for(const k in SFD){SFB[k]={};for(const m in SFD[k]){const ab=await fetch(SFD[k][m]).then(r=>r.arrayBuffer());const b=await new Promise((ok,no)=>{const p=oc.decodeAudioData(ab,ok,no);if(p&&p.then)p.then(ok,no)});SFB[k][m]=b.getChannelData(0).slice()}}
+ for(const k in SFD){SFB[k]={};for(const m in SFD[k]){const ab=await fetch(SFD[k][m]).then(r=>r.arrayBuffer());const b=await new Promise((ok,no)=>{const p=oc.decodeAudioData(ab,ok,no);if(p&&p.then)p.then(ok,no)});SFB[k][m]=b.getChannelData(0).slice();if(k==='teclado'){const d=SFB[k][m];let mx=0;for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>mx)mx=v}if(mx>0&&mx<.75){const g=.79/mx;for(let i=0;i<d.length;i++)d[i]*=g}}}}
  sfReady=true}catch(e){sfReady=false}})();
 const RCACHE={};
 function renderChord(midis,L,tb){const S=SFB[tb];const n=Math.floor(SR2*(L+1.0));const out=new Float32Array(n);const keys=Object.keys(S).map(Number);
