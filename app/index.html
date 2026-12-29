@@ -1425,14 +1425,14 @@ function guitarVoicing(name){const n=notesOf(name);if(!n)return null;const pcs=n
   if(fingers>4)return;const score=mn*1.2+(mx-mn)+first*1.4-snd.length*.6+fingers*.25+(barre?1:0);
   if(!best||score<best.score)best={v,score,barre,mn,mx}}
  return best}
-function guitarSVG(name,gg){const g=gg||guitarVoicing(name);if(!g)return '<p class="note">Não encontrei um desenho para este acorde.</p>';
- const v=g.v,base=g.mx<=4?1:g.mn,W=200,H=230,x0=30,dx=28,y0=40,dy=36;let o=`<svg viewBox="0 0 ${W} ${H}" width="200" height="230" role="img" aria-label="Acorde ${esc(name)} no violão">`;
+function guitarSVG(name,gg,big){const g=gg||guitarVoicing(name);if(!g)return '<p class="note">Não encontrei um desenho para este acorde.</p>';
+ const v=g.v,base=g.mx<=4?1:g.mn,dx=big?41:28,dy=big?44:36,x0=big?40:30,y0=big?46:40,W=big?x0*2+dx*5:200,H=big?y0+dy*5+22:230,R=big?17:11;let o=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Acorde ${esc(name)} no violão">`;
  if(base===1)o+=`<rect x="${x0-2}" y="${y0-5}" width="${dx*5+4}" height="6" rx="2" fill="#1b2440"/>`;else o+=`<text x="${x0-10}" y="${y0+dy/2+5}" font-size="14" font-weight="700" fill="#5a6684" text-anchor="end">${base}ª</text>`;
  for(let i=0;i<=5;i++)o+=`<line x1="${x0}" y1="${y0+i*dy}" x2="${x0+5*dx}" y2="${y0+i*dy}" stroke="#c9d3e6" stroke-width="2"/>`;
  for(let s=0;s<6;s++)o+=`<line x1="${x0+s*dx}" y1="${y0}" x2="${x0+s*dx}" y2="${y0+5*dy}" stroke="#8b96b2" stroke-width="${2.4-s*.25}"/>`;
  v.forEach((f,s)=>{const x=x0+s*dx;if(f<0)o+=`<text x="${x}" y="${y0-14}" font-size="15" font-weight="800" fill="#8b96b2" text-anchor="middle">×</text>`;else if(f===0)o+=`<circle cx="${x}" cy="${y0-19}" r="6" fill="none" stroke="#2f6bff" stroke-width="2.2"/>`});
- if(g.barre){const r=g.barre.fret-base,y=y0+r*dy+dy/2;o+=`<rect x="${x0+g.barre.from*dx-11}" y="${y-11}" width="${(5-g.barre.from)*dx+22}" height="22" rx="11" fill="#2f6bff"/>`}
- v.forEach((f,s)=>{if(f>0&&!(g.barre&&f===g.barre.fret&&s>=g.barre.from)){const y=y0+(f-base)*dy+dy/2;o+=`<circle cx="${x0+s*dx}" cy="${y}" r="11" fill="#2f6bff"/>`}});
+ if(g.barre){const r=g.barre.fret-base,y=y0+r*dy+dy/2;o+=`<rect x="${x0+g.barre.from*dx-R}" y="${y-R}" width="${(5-g.barre.from)*dx+2*R}" height="${2*R}" rx="${R}" fill="#2f6bff"/>`}
+ v.forEach((f,s)=>{if(f>0&&!(g.barre&&f===g.barre.fret&&s>=g.barre.from)){const y=y0+(f-base)*dy+dy/2;o+=`<circle cx="${x0+s*dx}" cy="${y}" r="${R}" fill="#2f6bff"/>`}});
  return o+'</svg>'}
 function keysSVG(name){const n=notesOf(name);if(!n)return '';const set=new Set();const r=48+n.root;n.iv.forEach(x=>{let m=r+(x>=12?x-12:x);while(m>71)m-=12;set.add(m)});
  const isW=m=>[0,2,4,5,7,9,11].includes(((m%12)+12)%12);const wi=m=>{let c=0;for(let k=0;k<m;k++)if(isW(k))c++;return c};
@@ -2165,7 +2165,7 @@ d.innerHTML=`<div class="shd"><div class="scov" id="sCov"></div><div class="stt"
 <div class="sgrid" id="sGrid"></div>
 <div class="sctl"><button class="kb" id="sDn" aria-label="Diminuir BPM">−</button><span id="sBpm"></span><button class="kb" id="sUp" aria-label="Aumentar BPM">+</button><button class="kplay" id="sPlay" aria-label="Tocar"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" id="sIco"><path d="M7 4l13 8-13 8z"/></svg></button></div>`;
 document.body.appendChild(d)})();
-function sDia(ch){try{const piano=(timbre==='piano'||timbre==='teclado');return piano?keysSVG(ch):guitarSVG(ch)}catch(e){return ''}}
+function sDia(ch){try{const piano=(timbre==='piano'||timbre==='teclado');return piano?keysSVG(ch):guitarSVG(ch,null,1)}catch(e){return ''}}
 let _sLastCh=null,_sLastSec=null;
 function sOpen(){simOn=true;const s=songs[cur];$('simp').classList.remove('hide');$('sT').textContent=s.t;$('sA').textContent=s.a;{const piano=(timbre==='piano'||timbre==='teclado');const k=metroOn?'metronomo':piano?'sabmic':'capvio';$('sCov').innerHTML=POSES[k]?`<img src="${POSES[k]}" alt="">`:''}_sLastCh=_sLastSec=null;sStatic();sPaint(Math.max(pos??0,0))}
 function sClose(){simOn=false;$('simp').classList.add('hide');if(playing)pause()}
@@ -2434,6 +2434,9 @@ const st=document.createElement('style');st.textContent=`
   if(it>=0&&es>it){const I=s.secs[it],E=s.secs[es];const n=Math.min(4,E.m.length);if(I.m.length>n){const pat=E.m.slice(0,n).map(x=>J(x));for(let k=0;k+n<=I.m.length;k++){if(I.m.slice(k,k+n).every((x,q)=>J(x)===pat[q])){I.m=I.m.slice(k,k+n);I.l=I.l||'Instrumental';break}}}}
  }
  const _ts=tidySong;tidySong=function(s){if(s&&!s.tidy)try{preFix(s)}catch(e){}return _ts(s)};window._preFix=preFix}
+/* modo simples: acorde atual e próximo diminuem para caber */
+(function(){const fit=(el,max,min)=>{if(!el)return;el.style.fontSize=max+'px';const box=el.parentElement;el.style.display='inline-block';const w=box.getBoundingClientRect().width-(el.previousElementSibling?el.previousElementSibling.getBoundingClientRect().width+6:0)-26;let f=max;while(f>min&&el.getBoundingClientRect().width>w){f-=2;el.style.fontSize=f+'px'}};
+ const go=()=>{try{fit($('sCh'),76,26);fit($('sNx'),26,13)}catch(e){}};const _p=sPaint;sPaint=function(){const r=_p.apply(this,arguments);go();requestAnimationFrame(go);return r};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);try{new ResizeObserver(go).observe(document.querySelector('#simp .s2now'))}catch(e){}window.addEventListener('resize',go)})();
 show("home");render();show("home");document.body.classList.toggle('incifra',view==='cifra');["spIn","spNew"].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById("splash").classList.add("out");maybeTour()});
 }
 </script>
@@ -2528,11 +2531,11 @@ img,svg,video,iframe{max-width:100%}</style>
 .s2ban{position:relative;height:clamp(92px,17vh,150px);border:3px solid #fff;border-radius:3px;box-shadow:0 0 0 1px #ffffff40,4px 4px 0 #ff7a1a;overflow:visible;flex:none}
 .s2art{position:absolute;inset:0;overflow:hidden}.s2art>*,.s2art img{width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important}
 #sMasc{position:absolute;right:6px;bottom:-4px;height:118%;object-fit:contain;filter:drop-shadow(0 4px 6px #0006)}
-.s2now{display:grid;grid-template-columns:auto 1fr 92px;align-items:center;gap:10px;min-height:96px}
+.s2now{display:grid;grid-template-columns:auto 1fr 136px;align-items:center;gap:10px;min-height:120px}
 .s2ch b{display:inline-block;font-size:clamp(48px,15vw,76px);font-weight:900;line-height:1;padding:2px 10px;background:linear-gradient(transparent 18%,#2f6bff 18%,#2f6bff 86%,transparent 86%);letter-spacing:-1.5px}
 .s2ch b.pop{animation:spop .25s ease-out}@keyframes spop{from{transform:scale(.86);opacity:.4}to{transform:none;opacity:1}}
 .s2nx{text-align:center}.s2nx small{display:block;color:#8fb0ff;font-weight:700;font-size:12px}.s2nx b{font-size:26px;font-weight:800;color:#8fb0ff}
-.s2dia{background:#fff;border-radius:8px;padding:3px}.s2dia svg{width:100%;height:auto;display:block}
+.s2dia{background:#fff;border-radius:10px;padding:8px 6px}.s2dia svg{width:100%;height:auto;display:block}
 .s2grid{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;scrollbar-width:none}.s2grid::-webkit-scrollbar{display:none}
 .s2sl{font-size:11px;font-weight:800;color:#8fb0ff;text-transform:uppercase;letter-spacing:.5px;margin:0 0 3px 2px}.s2sl i{font-style:normal;background:#2f6bff;color:#fff;border-radius:6px;padding:0 5px;margin-left:4px}
 .s2s.cur .s2sl{color:#fff}
@@ -2549,5 +2552,36 @@ img,svg,video,iframe{max-width:100%}</style>
 <style>a.spl{text-decoration:none;display:inline-flex;align-items:center}</style>
 <style>.spcard{display:flex;align-items:center;gap:12px;width:100%;border:0;background:#fff;border-radius:14px;padding:8px;box-shadow:0 2px 10px #0b1a3a14;text-align:left;cursor:pointer;margin:4px 0 8px}.spcard img{width:56px;height:56px;border-radius:8px;object-fit:cover;flex:none;background:#e6ebf5}.spct{flex:1;min-width:0;display:flex;flex-direction:column}.spct small{color:#7a8396;font-size:11.5px;font-weight:700}.spct b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spct em{font-style:normal;color:#5a6478;font-size:13px}.spgo{display:flex;align-items:center;gap:5px;background:#1db954;color:#fff;font-weight:800;font-size:13px;border-radius:20px;padding:7px 12px;flex:none}.spgo svg{width:16px;height:16px}</style>
 <style>@media (max-width:420px){#vCifra .trow .chip{white-space:nowrap;font-size:11.5px!important;padding-left:2px!important;padding-right:2px!important}}</style>
+<style id="s2narrow">@media (max-width:360px){.s2now{grid-template-columns:auto 1fr 104px!important}}</style>
+<style id="simpLight">
+#simp{background:#eef2fa!important;color:#12182b!important}
+#simp .s2logo{color:#2f6bff}#simp .s2logo b{color:#12182b}
+#simp .s2x{background:#fff!important;color:#12182b!important;box-shadow:0 2px 8px #12182b14}
+#simp .s2tt small{color:#5a6684!important}
+#simp .s2meta{border:0!important;background:#dde7ff;color:#2f6bff;border-radius:999px!important;transform:none!important;padding:4px 10px!important}
+#simp .s2ban{border:0!important;box-shadow:0 6px 18px #12182b1f!important;border-radius:14px!important;overflow:hidden!important}
+#simp .s2art>*,#simp .s2art img{border-radius:14px!important}
+#simp .s2now{background:#fff;border-radius:18px;padding:10px 12px;box-shadow:0 6px 18px #12182b14}
+#simp .s2ch b{background:none!important;color:#2f6bff!important;padding:0!important}
+#simp .s2nx small{color:#5a6684!important}#simp .s2nx b{color:#12182b!important}
+#simp .s2dia{background:transparent!important;padding:0!important}
+#simp .s2sl{color:#8a94ad!important}#simp .s2s.cur .s2sl{color:#12182b!important}
+#simp .s2sl i{background:#2f6bff!important;color:#fff!important}
+#simp .s2rows{border:0!important;border-left:3px solid #12182b!important;border-radius:0!important;background:#fff}
+#simp .s2b2{background:transparent!important;border-right:3px solid #12182b!important;border-bottom:1px solid #dfe5f1!important;color:#2f6bff!important}
+#simp .s2b2.on{background:#dde7ff!important;box-shadow:none!important;color:#2f6bff!important}
+#simp .s2sec{border:0!important;background:#2f6bff;color:#fff;border-radius:999px!important}
+#simp .s2cnt i{color:#c7cfdf!important}#simp .s2cnt i.on{color:#ff9a1a!important;box-shadow:0 0 0 2.5px #ff9a1a!important}
+#simp .s2b{background:#fff!important;color:#12182b!important;box-shadow:0 2px 8px #12182b14}
+#simp .s2b.on{background:#2f6bff!important;color:#fff!important}
+#simp #sBpm{color:#12182b}
+</style>
+<style id="simpNow2">
+#simp .s2now{grid-template-columns:minmax(0,1fr) 136px!important;grid-template-areas:"ch dia" "nx dia";row-gap:4px!important;min-height:0!important}
+#simp .s2ch{grid-area:ch;min-width:0}#simp .s2nx{grid-area:nx;min-width:0;overflow:hidden;display:flex;align-items:baseline;gap:6px}
+#simp .s2nx small{display:inline!important}#simp .s2nx b{white-space:nowrap}
+#simp .s2dia{grid-area:dia}#simp .s2ch b{white-space:nowrap}
+@media (max-width:360px){#simp .s2now{grid-template-columns:minmax(0,1fr) 104px!important}}
+</style>
 </body>
 </html>
