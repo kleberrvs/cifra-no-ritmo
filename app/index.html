@@ -1631,7 +1631,7 @@ const _chpOpen0=chpOpen;chpOpen=function(raw){const nm=tr(raw);if(nm!==CHP_LAST)
   L.msg('Analisando a música','Leva cerca de 1 minuto (no máximo 2). Se a tela apagar, é só voltar para o app.');try{const _u=window.cnrAuth&&window.cnrAuth.me&&window.cnrAuth.me();localStorage.setItem('cnr_job',JSON.stringify({id,url,t:Date.now(),uid:_u?_u.id:null}))}catch(e){}
   const t0=Date.now();let busyHidden=false;const unvis=()=>document.removeEventListener('visibilitychange',vis);const done=()=>{try{localStorage.removeItem('cnr_job')}catch(e){}unvis()};const vis=()=>{if(!document.hidden&&busyHidden){busyHidden=false;nf=0;poll()}};document.addEventListener('visibilitychange',vis);
   const poll=async()=>{if(document.hidden){busyHidden=true;return}try{const r=await fetch(url+'/cifra/'+encodeURIComponent(id));if(!r.ok){done();L.fail();toast(await err(r));reset();return}
-    const o=await r.json();if(o.estado==='pronta'&&o.cifra){let jj=null;try{jj=JSON.parse(localStorage.getItem('cnr_job')||'null')}catch(_){}const cu=window.cnrAuth&&window.cnrAuth.me&&window.cnrAuth.me();if(jj&&jj.id===id&&jj.uid&&(!cu||cu.id!==jj.uid)){unvis();L.fail();reset();return}done();L.end();setTimeout(()=>{try{const s=impNorm(o.cifra);s.g='Minhas músicas';s.mine=1;songs.push(s);window.cnrSendCifra&&window.cnrSendCifra(s);try{localStorage.setItem(NEW_KEY,JSON.stringify(songs.filter(x=>x.mine)))}catch(e){}PLAN.ups++;savePlan();created(songs.length-1)}catch(e){toast('A cifra veio num formato que não reconheci.');reset()}},300);return}
+    const o=await r.json();if(o.estado==='pronta'&&o.cifra){let jj=null;try{jj=JSON.parse(localStorage.getItem('cnr_job')||'null')}catch(_){}const cu=window.cnrAuth&&window.cnrAuth.me&&window.cnrAuth.me();if(jj&&jj.id===id&&jj.uid&&(!cu||cu.id!==jj.uid)){unvis();L.fail();reset();return}done();L.end();setTimeout(()=>{try{const s=impNorm(o.cifra);s.g='Minhas músicas';s.mine=1;songs.push(s);window.cnrSendCifra&&window.cnrSendCifra(s);window.cnrNameCifra&&window.cnrNameCifra(s);try{localStorage.setItem(NEW_KEY,JSON.stringify(songs.filter(x=>x.mine)))}catch(e){}PLAN.ups++;savePlan();created(songs.length-1)}catch(e){toast('A cifra veio num formato que não reconheci.');reset()}},300);return}
     if(o.estado==='erro'){done();L.fail();toast(o.motivo||'Não consegui fazer a cifra dessa música.');reset();return}
     if(Date.now()-t0>10*60*1000){done();L.fail();toast(STOP);reset();return}
     nf=0;setTimeout(poll,3000)}catch(e){if(document.hidden){busyHidden=true;return}if(++nf>=6){unvis();L.fail();toast('A internet caiu durante a análise. Abra o app de novo que eu continuo de onde parou.');reset();return}setTimeout(poll,4000)}};let nf=0;setTimeout(poll,3000)}
@@ -2708,7 +2708,9 @@ window.cnrCenter=true;
  async function sendCifra(s){if(!s||s.cid||s.g!=='Minhas músicas')return;const c=await db();if(!c)return;
    const dados={...s};delete dados.cid;const {data,error}=await c.from('cifras').insert({titulo:s.t||'Sem título',artista:s.a||null,dados}).select('id').single();
    if(!error&&data){s.cid=data.id;s.cst='pendente';NK()}}
- window.cnrSendCifra=s=>{try{sendCifra(s)}catch(e){}};
+ window.cnrSendCifra=s=>{try{Object.defineProperty(s,'_sp',{value:sendCifra(s),enumerable:false,writable:true,configurable:true})}catch(e){}};
+  window.cnrRenameCifra=async s=>{try{if(s._sp)await s._sp;if(!s.cid)return;const c=await db();if(!c)return;const dados={...s};delete dados.cid;delete dados.cst;delete dados._sp;
+    await c.from('cifras').update({titulo:s.t||'Sem título',artista:s.a||null,dados}).eq('id',s.cid).eq('status','pendente')}catch(e){}};
  async function pullCifras(){const c=await db();if(!c)return;const u=me();try{
    const a=await c.from('cifras').select('id,user_id,titulo,artista,dados,status').eq('user_id',u.id).in('status',['pendente','aprovada']).order('criado_em');const b=await c.rpc('cifras_aprovadas');if(a.error&&b.error)return;let ch=false;
    const data=(a.data||[]).map(r=>({...r,own:true})).concat((b.data||[]).filter(r=>!(a.data||[]).some(z=>z.id===r.id)).map(r=>({...r,status:'aprovada',own:false})));
@@ -2731,6 +2733,15 @@ window.cnrCenter=true;
  function purge(){try{localStorage.removeItem('cnr_job')}catch(e){}for(let i=songs.length-1;i>=0;i--)if(songs[i].cid)songs.splice(i,1);PL=PL.filter(p=>!UU.test(p.id));gone=[];known=new Set();ADMV=null;try{localStorage.setItem(PL_GONE,'[]');localStorage.setItem('cc-pl2',JSON.stringify(PL))}catch(e){}NK();renderPls();lists()}
  let lastU=null;window.addEventListener('cnr-user',e=>{const u=e.detail;const own=localStorage.getItem('cnr_owner');if(!u){if(own){purge();localStorage.removeItem('cnr_owner')}lastU=null;return}if(own&&own!==u.id)purge();try{localStorage.setItem('cnr_owner',u.id)}catch(_){}if(lastU===u.id)return;lastU=u.id;pull().then(openShared);pullCifras()});
 }
+/* depois da análise: confirmar nome da música e artista antes de enviar */
+window.cnrNameCifra=function(s){const go=()=>{window.cnrRenameCifra&&window.cnrRenameCifra(s)};let done=false;try{
+ dlg(`<h3 style="margin:0 0 6px">Confira o nome</h3><p style="margin:0 0 12px;color:var(--mut);font-size:14px">Veja se a música e o artista estão no lugar certo.</p>
+ <label style="display:block;font-size:13px;color:var(--mut)">Música</label><input type="text" id="nmT" maxlength="80" style="width:100%;margin:4px 0 10px">
+ <label style="display:block;font-size:13px;color:var(--mut)">Artista</label><input type="text" id="nmA" maxlength="80" style="width:100%;margin:4px 0 12px">
+ <div style="display:flex;gap:10px;justify-content:space-between"><button class="btn" id="nmX">⇅ Inverter</button><button class="btn pri" id="nmOk">Salvar</button></div>`,()=>{
+  $('nmT').value=s.t||'';$('nmA').value=s.a||'';
+  $('nmX').onclick=()=>{const a=$('nmT').value;$('nmT').value=$('nmA').value;$('nmA').value=a};
+  $('nmOk').onclick=()=>{if(done)return;done=true;s.t=($('nmT').value||'').trim().slice(0,80)||s.t||'Sem título';s.a=($('nmA').value||'').trim().slice(0,80);closeDlg();try{localStorage.setItem('cnr_new',JSON.stringify(songs.filter(x=>x.mine)))}catch(e){}try{const b=document.querySelector('#draft .upok b');if(b)b.textContent=s.t;}catch(e){}try{lists();const i=songs.indexOf(s);if(i===cur)render()}catch(e){}go()}})}catch(e){}};
 show("home");render();show("home");/* link direto para uma música: ?m=<id> (também aceita #m=<id>) */
 (function(){const fold=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
  function want(){let m=null;try{m=new URLSearchParams(location.search).get('m')||new URLSearchParams(location.hash.slice(1)).get('m')}catch(e){}return m?fold(m):null}
