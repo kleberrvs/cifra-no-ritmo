@@ -2143,7 +2143,11 @@ function snare(t,v){const s=actx.createBufferSource();s.buffer=noiseBuf();const 
 function hat(t,v){const s=actx.createBufferSource();s.buffer=noiseBuf();const f=actx.createBiquadFilter();f.type='highpass';f.frequency.value=7500;const g=actx.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.16*v,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.05);s.connect(f).connect(g).connect(drOut());s.start(t);s.stop(t+.06)}
 function bassNote(name,t,dur){try{const n=notesOf(name);if(!n)return;const m=36+((n.bass%12)+12)%12;const f=440*Math.pow(2,(m-69)/12);const o=actx.createOscillator(),o2=actx.createOscillator(),lp=actx.createBiquadFilter(),g=actx.createGain();o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f/2;lp.type='lowpass';lp.frequency.value=700;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.5,t+.01);g.gain.exponentialRampToValueAtTime(.3,t+dur*.5);g.gain.exponentialRampToValueAtTime(.001,t+dur*.95);o.connect(lp);o2.connect(lp);lp.connect(g).connect(drOut());o.start(t);o2.start(t);o.stop(t+dur);o2.stop(t+dur)}catch(e){}}
 function bandBeat(){if(!(BAND.dr||BAND.bx)||!actx||!playing)return;const q=seq(),st=q[pos];if(!st)return;const sec=songs[cur].secs[st.si];const B=sec.sig[0],U=sec.sig[1];const t=(typeof SCHED_T==='number'&&SCHED_T)?SCHED_T:actx.currentTime+.02;const bs=60/songs[cur].bpm,b=st.b;
- if(BAND.dr&&songs[cur].arr==='refrao'){const isR=n=>/^REFR/.test(n||'');const S=songs[cur].secs;const nx=q[pos+B-b];const fillBar=nx&&nx.si!==st.si&&isR(S[nx.si].n)&&!isR(sec.n);
+ if(BAND.dr&&songs[cur].lev==='pagode'){ // pagode: surdo forte no 2 de cada par de tempos, pandeiro em semicolcheias, tamborim no contratempo
+   const two=(b%2===1);kick(t,two?1:.45);if(two)kick(t+bs*.75,.35);
+   for(let k=0;k<4;k++)hat(t+k*bs/4,k===0?.9:(k===2?.7:.45));
+   if(!two)snare(t+bs/2,.35);else{snare(t+bs/4,.3);snare(t+bs*.75,.3)}}
+ else if(BAND.dr&&songs[cur].arr==='refrao'){const isR=n=>/^REFR/.test(n||'');const S=songs[cur].secs;const nx=q[pos+B-b];const fillBar=nx&&nx.si!==st.si&&isR(S[nx.si].n)&&!isR(sec.n);
   if(isR(sec.n)){if(b%2===0)kick(t,b===0?1:.8);else snare(t,1.15);hat(t,1);hat(t+bs/2,.6)}
   else if(fillBar){if(b===0)kick(t,.8);if(b>=B-2){for(let k=0;k<4;k++)snare(t+k*bs/4,.45+.12*((b-(B-2))*4+k)/2)}else{snare(t,.4);snare(t+bs/2,.5)}}
   else{if(b===0)kick(t,.55);hat(t,.45)}}
@@ -2665,7 +2669,7 @@ window.cnrCenter=true;
    (Array.isArray(d.secs)?d.secs:[]).slice(0,40).forEach(x=>{if(!x||typeof x!=='object')return;const sig=Array.isArray(x.sig)?[INT(x.sig[0],1,16,4),[2,4,8,16].includes(+x.sig[1])?+x.sig[1]:4]:[4,4];
      const m=(Array.isArray(x.m)?x.m:[]).slice(0,96).map(b=>Array.isArray(b)?b.slice(0,8).map(q=>Array.isArray(q)?[CH(q[0]),INT(q[1],1,16,1)]:[CH(q),1]):CH(b));if(!m.length)return;
      const sec={n:T(x.n,40)||'PARTE',sig,m};if(x.rep)sec.rep=INT(x.rep,1,8,1);if(x.l)sec.l=T(x.l,60);if(Array.isArray(x.ly))sec.ly=x.ly.slice(0,96).map(y=>T(y,40));o.secs.push(sec)});
-   if(!o.secs.length)o.secs=[{n:'INTRO',sig:[4,4],m:['N.C.']}];if(typeof d.sp==='string'&&/^https:\/\/open\.spotify\.com\/track\/[A-Za-z0-9]{22}$/.test(d.sp))o.sp=d.sp;return o}
+   if(!o.secs.length)o.secs=[{n:'INTRO',sig:[4,4],m:['N.C.']}];if(d.lev==='pagode')o.lev='pagode';if(typeof d.sp==='string'&&/^https:\/\/open\.spotify\.com\/track\/[A-Za-z0-9]{22}$/.test(d.sp))o.sp=d.sp;return o}
  const PL_GONE='cnr_pl_gone';let gone=[];try{gone=JSON.parse(localStorage.getItem(PL_GONE)||'[]')}catch(e){}
  let busy=false,again=false,known=new Set(PL.filter(p=>UU.test(p.id)).map(p=>p.id));
  async function push(){if(busy){again=true;return}const c=await db();if(!c)return;busy=true;try{
