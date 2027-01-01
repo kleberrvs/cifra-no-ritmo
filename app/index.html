@@ -606,7 +606,7 @@ div.banner2.lc b{font-size:clamp(17px,4.7vw,30px)!important}
     <div class="rank" id="rank"></div>
     <h3 id="hinosH">Hinos tradicionais</h3>
     <div class="grid" id="hinos"></div>
-    <div class="banner2 lc lcap"><div class="b2t"><b><span class="l1">Sua música ainda</span><span class="l1">não virou cifra?</span></b><span>Envie o áudio e a cifra no ritmo sai na hora, ou peça pelo link e a gente faz em até 2 dias úteis.</span><button class="wbtn upb" data-go="up"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Enviar ou pedir</button></div><div class="tic" data-p="capcel"></div></div>
+    <div class="banner2 lc lcap"><div class="b2t"><b><span class="l1">Sua música ainda</span><span class="l1">não virou cifra?</span></b><span>Envie o áudio e a cifra no ritmo sai em alguns minutos, ou peça pelo link e a gente faz em até 2 dias úteis.</span><button class="wbtn upb" data-go="up"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Enviar ou pedir</button></div><div class="tic" data-p="capcel"></div></div>
     <h3 class="hrow">Todas as cifras <button class="more" id="verTodas">Ver todas</button></h3>
     <div class="grid" id="grid"></div>
     <h3>Pacotes</h3><div class="pacs" id="pacs"></div>
@@ -756,8 +756,8 @@ div.banner2.lc b{font-size:clamp(17px,4.7vw,30px)!important}
   <section id="vUp" class="hide">
     <div class="up">
       <div class="uphead"><div class="tic" data-p="sabia"></div><h1>Nova cifra no ritmo</h1></div>
-      <p style="margin:0;color:var(--mute)" id="upIntro">Envie o arquivo de áudio da música e o aplicativo monta a cifra no ritmo na hora: andamento, compassos e acordes. Você revisa e salva.</p>
-      <div class="seg sper" id="upSeg"><button class="on" data-k="arq"><b>Enviar áudio</b><small>Cifra na hora</small></button><button data-k="ped"><b>Pedir pelo link</b><small>Nossa equipe faz em até 2 dias úteis</small></button></div>
+      <p style="margin:0;color:var(--mute)" id="upIntro">Envie o arquivo de áudio da música e o aplicativo monta a cifra no ritmo em alguns minutos: andamento, compassos e acordes. Você revisa e salva.</p>
+      <div class="seg sper" id="upSeg"><button class="on" data-k="arq"><b>Enviar áudio</b><small>Cifra em alguns minutos</small></button><button data-k="ped"><b>Pedir pelo link</b><small>Nossa equipe faz em até 2 dias úteis</small></button></div>
       <div id="panePed" class="hide" style="display:flex;flex-direction:column;gap:12px">
         
         <input id="pdT" class="pdin" placeholder="Nome da música" autocomplete="off" maxlength="120">
@@ -1239,7 +1239,7 @@ const _show=show;show=function(v){if(EDIT&&v!=='cifra')edMode(false);return _sho
 /* pedir música */
 const REQ_KEY='cnr_pedidos';const reqs=()=>{try{return JSON.parse(localStorage.getItem(REQ_KEY)||'[]')}catch(e){return[]}};
 function pdUI(){const r=window.cnrPeds||reqs();$('pdMine').classList.toggle('hide',!r.length);$('pdL').innerHTML='';r.forEach(x=>{const d=document.createElement('div');d.className='pdit';const t=document.createElement('span');t.textContent=x.t;if(x.a){const sm=document.createElement('small');sm.textContent=x.a;t.appendChild(sm)}if(x.u){const sm=document.createElement('small');sm.textContent='Com link de referência';t.appendChild(sm)}const p=document.createElement('span');p.className='ytpend';const st=x.st||(x.ok?'pronta':'pendente');p.textContent=st==='pronta'?'Pronta':st==='recusada'?'Não deu para fazer':'Em preparo';if(st==='pronta')p.style.cssText='background:#dff5e7;color:#13723a';if(st==='recusada')p.style.cssText='background:#f3f3f3;color:#666';d.append(t,p);$('pdL').appendChild(d)})}
-document.querySelectorAll('#upSeg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#upSeg button').forEach(x=>x.classList.toggle('on',x===b));const p=b.dataset.k==='ped';$('panePed').classList.toggle('hide',!p);$('upIntro').textContent=p?'Cole o link da música e nossa equipe produz a cifra no ritmo em até 2 dias úteis. Acompanhe em Meus pedidos, aqui nesta tela.':'Envie o arquivo de áudio da música e o aplicativo monta a cifra no ritmo na hora: andamento, compassos e acordes. Você revisa e salva.';$('paneArq').classList.toggle('hide',p);if(p){['trecho','steps','result'].forEach(id=>{const e=$(id);if(e)e.classList.add('hide')});pdUI()}});
+document.querySelectorAll('#upSeg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#upSeg button').forEach(x=>x.classList.toggle('on',x===b));const p=b.dataset.k==='ped';$('panePed').classList.toggle('hide',!p);$('upIntro').textContent=p?'Cole o link da música e nossa equipe produz a cifra no ritmo em até 2 dias úteis. Acompanhe em Meus pedidos, aqui nesta tela.':'Envie o arquivo de áudio da música e o aplicativo monta a cifra no ritmo em alguns minutos: andamento, compassos e acordes. Você revisa e salva.';$('paneArq').classList.toggle('hide',p);if(p){['trecho','steps','result'].forEach(id=>{const e=$(id);if(e)e.classList.add('hide')});pdUI()}});
 let _pdBusy=false;$('pdGo').onclick=async()=>{if(_pdBusy)return;const t=$('pdT').value.trim(),a=$('pdA').value.trim(),u=$('pdU').value.trim();const m=$('pdMsg');m.classList.remove('hide');if(!t){m.textContent='Escreva o nome da música.';m.style.color='#c0392b';return}
  if(u&&!/^https:\/\/(www\.|m\.|music\.|open\.)?(youtube\.com|youtu\.be|spotify\.com|spotify\.link)\//i.test(u)){m.textContent='Esse link não parece do YouTube ou do Spotify.';m.style.color='#c0392b';return}
  const k=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');const i=songs.findIndex(s=>k(s.t)===k(t));m.style.color='';
@@ -1632,7 +1632,7 @@ const _chpOpen0=chpOpen;chpOpen=function(raw){const nm=tr(raw);if(nm!==CHP_LAST)
   const err=async r=>{let d='';try{d=(await r.json()).detail||''}catch(e){}return d||({400:'Não consegui ler esse áudio.',401:'Entre na sua conta para enviar músicas.',429:'Você já usou suas 10 músicas.',413:'O arquivo é grande demais (até 25 MB e 10 minutos).'}[r.status]||STOP)};
   const STOP='O envio está parado no momento. Tente de novo mais tarde.';let id=rid;if(!rid)try{const _ah=window.cnrAuthHdr?await window.cnrAuthHdr():{};const r=await fetch(url+'/cifra',{method:'POST',headers:{'Content-Type':file.type||'application/octet-stream','X-Nome':encodeURIComponent(file.name),..._ah},body:file});
    if(!r.ok){L.fail();if(r.status===401){toast('Entre na sua conta para enviar músicas.');try{window.cnrAuth.open('in')}catch(_){}}else toast(await err(r));reset();if(r.status===429&&window.cnrCota)window.cnrCota();return}id=(await r.json()).id;if(!id)throw 0}catch(e){L.fail();toast(STOP);reset();return}
-  L.msg('Analisando a música','Leva cerca de 1 minuto (no máximo 2). Se a tela apagar, é só voltar para o app.');try{const _u=window.cnrAuth&&window.cnrAuth.me&&window.cnrAuth.me();localStorage.setItem('cnr_job',JSON.stringify({id,url,t:Date.now(),uid:_u?_u.id:null}))}catch(e){}
+  L.msg('Analisando a música','Leva alguns minutos. Se a tela apagar, é só voltar para o app.');try{const _u=window.cnrAuth&&window.cnrAuth.me&&window.cnrAuth.me();localStorage.setItem('cnr_job',JSON.stringify({id,url,t:Date.now(),uid:_u?_u.id:null}))}catch(e){}
   const t0=Date.now();let busyHidden=false;const unvis=()=>document.removeEventListener('visibilitychange',vis);const done=()=>{try{localStorage.removeItem('cnr_job')}catch(e){}unvis()};const vis=()=>{if(!document.hidden&&busyHidden){busyHidden=false;nf=0;poll()}};document.addEventListener('visibilitychange',vis);
   const poll=async()=>{if(document.hidden){busyHidden=true;return}try{const r=await fetch(url+'/cifra/'+encodeURIComponent(id));if(!r.ok){done();L.fail();toast(await err(r));reset();return}
     const o=await r.json();if(o.estado==='pronta'&&o.cifra){let jj=null;try{jj=JSON.parse(localStorage.getItem('cnr_job')||'null')}catch(_){}const cu=window.cnrAuth&&window.cnrAuth.me&&window.cnrAuth.me();if(jj&&jj.id===id&&jj.uid&&(!cu||cu.id!==jj.uid)){unvis();L.fail();reset();return}done();L.end();setTimeout(()=>{try{const s=impNorm(o.cifra);s.g='Minhas músicas';s.mine=1;songs.push(s);window.cnrSendCifra&&window.cnrSendCifra(s);window.cnrNameCifra&&window.cnrNameCifra(s);try{localStorage.setItem(NEW_KEY,JSON.stringify(songs.filter(x=>x.mine)))}catch(e){}PLAN.ups++;savePlan();created(songs.length-1);setTimeout(()=>{try{const d=$('draft');if(d&&!d.querySelector('.freefix'))d.insertAdjacentHTML('beforeend','<p class="upmsg freefix">Saiu algum acorde errado? Corrija você mesmo ou peça para a nossa equipe. É grátis.</p>')}catch(_){}window.cnrCota&&window.cnrCota()},60)}catch(e){toast('A cifra veio num formato que não reconheci.');reset()}},300);return}
@@ -1685,7 +1685,16 @@ const _chpOpen0=chpOpen;chpOpen=function(raw){const nm=tr(raw);if(nm!==CHP_LAST)
 .upcard .tic{display:flex;align-items:flex-end;justify-content:center}.upcard .tic img{width:100%;height:auto;max-height:190px;object-fit:contain;filter:none}
 .upcard .uptx{padding-bottom:18px;align-self:center}.upcard h1{margin:0 0 8px;font-size:clamp(22px,6vw,30px);line-height:1.1}.upcard p{font-size:14px;line-height:1.45;margin:0!important}
 .tsrch input{border:0;outline:0;flex:1;font:inherit;font-size:15px;color:#121a33;background:transparent;min-width:0}
-@media(min-width:761px){.upcard{grid-template-columns:200px minmax(0,1fr);padding:24px 28px 0 20px;gap:24px}.upcard .tic img{max-height:240px}}`;document.head.appendChild(st);tics()})();
+@media(min-width:761px){.upcard{grid-template-columns:200px minmax(0,1fr);padding:24px 28px 0 20px;gap:24px}.upcard .tic img{max-height:240px}}
+.upcard{grid-template-columns:104px minmax(0,1fr);gap:0 14px;padding:16px;align-items:center}
+.upcard .uptx{display:contents}
+.upcard .tic{grid-column:1;grid-row:1/3;align-self:end}
+.upcard .tic img{max-height:124px}
+.upcard h1{grid-column:2;grid-row:1;align-self:end;margin:0 0 6px}
+.upcard h1:has(+#upIntro+#upCota:empty),.upcard h1:last-child{grid-row:1/3;align-self:center}
+.upcard #upCota{grid-column:2;grid-row:2;align-self:start;font-size:15px}
+.upcard #upIntro{grid-column:1/-1;grid-row:3;margin:12px 2px 0!important}
+.upcard #upFree{grid-column:1/-1;grid-row:4;margin:8px 2px 0!important}`;document.head.appendChild(st);tics()})();
 
 /* aula: botões e avaliação */
 (function(){const K='cnr_rate';const get=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return{}}};let N=0;
@@ -1966,7 +1975,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#jv [data-i]');i
 #vAula .arate{margin-top:16px}
 #vAula .abox2 .anav #aNext{background:#fff!important;color:var(--blue)!important;border:1.5px solid var(--blue)!important}`;document.head.appendChild(st)}
 {const sg=$('upSeg');if(sg){const l=document.createElement('p');l.className='seglab';l.textContent='Como você quer criar a cifra?';sg.before(l)}
- const dz=$('drop');if(dz){const h=document.createElement('p');h.className='drophint';h.id='dropHint';h.innerHTML='<b>1.</b> Escolha o arquivo de áudio aqui embaixo. <b>2.</b> A cifra fica pronta em cerca de 1 minuto.';dz.before(h)}
+ const dz=$('drop');if(dz){const h=document.createElement('p');h.className='drophint';h.id='dropHint';h.innerHTML='<b>1.</b> Escolha o arquivo de áudio aqui embaixo. <b>2.</b> A cifra fica pronta em alguns minutos.';dz.before(h)}
  const st=document.createElement('style');st.textContent=`.seglab{margin:14px 0 0;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#5a6480}
 #upSeg.seg{display:flex!important;gap:0!important;background:none!important;padding:0!important;border-bottom:2px solid #dfe5f1;border-radius:0!important;box-shadow:none!important;margin-top:4px}
 #upSeg.seg button{flex:1;background:none!important;color:#5a6480!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:10px 6px 10px!important;margin-bottom:-2px;border-bottom:3px solid transparent!important;text-align:center}
