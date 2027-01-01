@@ -760,9 +760,9 @@ div.banner2.lc b{font-size:clamp(17px,4.7vw,30px)!important}
       <div class="seg sper" id="upSeg"><button class="on" data-k="arq"><b>Enviar áudio</b><small>Cifra na hora</small></button><button data-k="ped"><b>Pedir pelo link</b><small>Nossa equipe faz em até 2 dias úteis</small></button></div>
       <div id="panePed" class="hide" style="display:flex;flex-direction:column;gap:12px">
         
-        <input id="pdT" class="pdin" placeholder="Nome da música" autocomplete="off">
-        <input id="pdA" class="pdin" placeholder="Artista ou ministério (opcional)" autocomplete="off">
-        <input id="pdU" class="pdin" type="url" inputmode="url" placeholder="Link no YouTube ou Spotify" autocomplete="off">
+        <input id="pdT" class="pdin" placeholder="Nome da música" autocomplete="off" maxlength="120">
+        <input id="pdA" class="pdin" placeholder="Artista ou ministério (opcional)" autocomplete="off" maxlength="120">
+        <input id="pdU" class="pdin" type="url" inputmode="url" placeholder="Link no YouTube ou Spotify" autocomplete="off" maxlength="300">
         <p class="pdwarn">O link serve só para sabermos qual versão é. Nada é baixado.</p>
         <button class="lbtn" id="pdGo">Pedir música</button>
         <div id="pdMsg" class="ytnote hide"></div>
@@ -1238,13 +1238,17 @@ const _show=show;show=function(v){if(EDIT&&v!=='cifra')edMode(false);return _sho
 
 /* pedir música */
 const REQ_KEY='cnr_pedidos';const reqs=()=>{try{return JSON.parse(localStorage.getItem(REQ_KEY)||'[]')}catch(e){return[]}};
-function pdUI(){const r=reqs();$('pdMine').classList.toggle('hide',!r.length);$('pdL').innerHTML='';r.forEach(x=>{const d=document.createElement('div');d.className='pdit';const t=document.createElement('span');t.textContent=x.t;if(x.a){const sm=document.createElement('small');sm.textContent=x.a;t.appendChild(sm)}if(x.u){const sm=document.createElement('small');sm.textContent='Com link de referência';t.appendChild(sm)}const p=document.createElement('span');p.className='ytpend';p.textContent=x.ok?'Pronta':'Em preparo';if(x.ok)p.style.cssText='background:#dff5e7;color:#13723a';d.append(t,p);$('pdL').appendChild(d)})}
-document.querySelectorAll('#upSeg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#upSeg button').forEach(x=>x.classList.toggle('on',x===b));const p=b.dataset.k==='ped';$('panePed').classList.toggle('hide',!p);$('upIntro').textContent=p?'Cole o link da música e nossa equipe produz a cifra no ritmo em até 2 dias úteis. Você recebe um aviso quando ficar pronta.':'Envie o arquivo de áudio da música e o aplicativo monta a cifra no ritmo na hora: andamento, compassos e acordes. Você revisa e salva.';$('paneArq').classList.toggle('hide',p);if(p){['trecho','steps','result'].forEach(id=>$(id).classList.add('hide'));pdUI()}});
-$('pdGo').onclick=()=>{const t=$('pdT').value.trim(),a=$('pdA').value.trim(),u=$('pdU').value.trim();const m=$('pdMsg');m.classList.remove('hide');if(!t){m.textContent='Escreva o nome da música.';m.style.color='#c0392b';return}
- if(u&&!/^https?:\/\/([a-z]+\.)?(youtube\.com|youtu\.be|spotify\.com|spotify\.link)\//i.test(u)){m.textContent='Esse link não parece do YouTube ou do Spotify.';m.style.color='#c0392b';return}
+function pdUI(){const r=window.cnrPeds||reqs();$('pdMine').classList.toggle('hide',!r.length);$('pdL').innerHTML='';r.forEach(x=>{const d=document.createElement('div');d.className='pdit';const t=document.createElement('span');t.textContent=x.t;if(x.a){const sm=document.createElement('small');sm.textContent=x.a;t.appendChild(sm)}if(x.u){const sm=document.createElement('small');sm.textContent='Com link de referência';t.appendChild(sm)}const p=document.createElement('span');p.className='ytpend';const st=x.st||(x.ok?'pronta':'pendente');p.textContent=st==='pronta'?'Pronta':st==='recusada'?'Não deu para fazer':'Em preparo';if(st==='pronta')p.style.cssText='background:#dff5e7;color:#13723a';if(st==='recusada')p.style.cssText='background:#f3f3f3;color:#666';d.append(t,p);$('pdL').appendChild(d)})}
+document.querySelectorAll('#upSeg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#upSeg button').forEach(x=>x.classList.toggle('on',x===b));const p=b.dataset.k==='ped';$('panePed').classList.toggle('hide',!p);$('upIntro').textContent=p?'Cole o link da música e nossa equipe produz a cifra no ritmo em até 2 dias úteis. Acompanhe em Meus pedidos, aqui nesta tela.':'Envie o arquivo de áudio da música e o aplicativo monta a cifra no ritmo na hora: andamento, compassos e acordes. Você revisa e salva.';$('paneArq').classList.toggle('hide',p);if(p){['trecho','steps','result'].forEach(id=>{const e=$(id);if(e)e.classList.add('hide')});pdUI()}});
+let _pdBusy=false;$('pdGo').onclick=async()=>{if(_pdBusy)return;const t=$('pdT').value.trim(),a=$('pdA').value.trim(),u=$('pdU').value.trim();const m=$('pdMsg');m.classList.remove('hide');if(!t){m.textContent='Escreva o nome da música.';m.style.color='#c0392b';return}
+ if(u&&!/^https:\/\/(www\.|m\.|music\.|open\.)?(youtube\.com|youtu\.be|spotify\.com|spotify\.link)\//i.test(u)){m.textContent='Esse link não parece do YouTube ou do Spotify.';m.style.color='#c0392b';return}
  const k=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');const i=songs.findIndex(s=>k(s.t)===k(t));m.style.color='';
  if(i>=0){m.textContent='';const b=document.createElement('button');b.className='lbtn';b.textContent='Essa já temos. Abrir a cifra';b.onclick=()=>openSong(i);m.appendChild(b);return}
- const r=reqs();if(!r.some(x=>k(x.t)===k(t)))r.unshift({t,a,u,d:Date.now()});localStorage.setItem(REQ_KEY,JSON.stringify(r.slice(0,30)));$('pdT').value='';$('pdA').value='';$('pdU').value='';m.textContent='Pedido feito. Em até 2 dias úteis a cifra de "'+t+'" fica pronta e você recebe um aviso.';pdUI();if(typeof crUI==='function')crUI()};
+ if((window.cnrPeds||[]).some(x=>x.st==='pendente'&&k(x.t)===k(t))){m.textContent='Você já pediu essa música. Ela aparece em Meus pedidos.';return}
+ if(!window.cnrAuth||!window.cnrAuth.me()){m.textContent='Entre na sua conta para pedir uma música.';try{window.cnrAuth&&window.cnrAuth.open('login')}catch(e){}return}
+ _pdBusy=true;$('pdGo').disabled=true;m.textContent='Enviando o pedido...';const ok=window.cnrSendPedido?await window.cnrSendPedido({t,a,u}):false;_pdBusy=false;$('pdGo').disabled=false;
+ if(!ok){m.textContent='Não deu para enviar o pedido agora. Confira a internet e tente de novo. O que você escreveu continua aqui.';m.style.color='#c0392b';return}
+ $('pdT').value='';$('pdA').value='';$('pdU').value='';m.textContent='Pedido feito. Em até 2 dias úteis a cifra de "'+t+'" fica pronta. Acompanhe em Meus pedidos.';pdUI();if(typeof crUI==='function')crUI()};
 $('pdT').addEventListener('keydown',e=>{if(e.key==='Enter')$('pdGo').click()});
 
 /* corrigir cifra */
@@ -2759,7 +2763,7 @@ window.cnrCenter=true;
  async function cota(){try{const u=window.cnrApiUrl&&window.cnrApiUrl();if(!u||!me()){QUOTA=null;cotaUI();return}const h=await window.cnrAuthHdr();if(!h.Authorization)return;const r=await fetch(u+'/cota',{headers:h});if(!r.ok)return;const o=await r.json();if(Number.isFinite(+o.usadas)&&Number.isFinite(+o.limite)){QUOTA={usadas:+o.usadas,limite:+o.limite};cotaUI()}}catch(e){}}
  window.cnrCota=cota;
  window.addEventListener('cnr-user',()=>{QUOTA=null;cotaUI();cota()});
- {const _sh=show;show=function(v){const r=_sh.apply(this,arguments);if(v==='up'||v==='conta'){cotaUI();cota()}if(v==='conta')setTimeout(()=>{try{admCorBtn()}catch(e){}},0);return r}}
+ {const _sh=show;show=function(v){const r=_sh.apply(this,arguments);if(v==='up'||v==='conta'){cotaUI();cota()}if(v==='conta')setTimeout(()=>{try{admCorBtn();admPedBtn()}catch(e){}},0);if(v==='up')setTimeout(()=>{try{pullPedidos()}catch(e){}},0);return r}}
 
  /* correções grátis: pedido à equipe ou edição, ligadas à conta */
  window.cnrSendCorr=async o=>{try{const c=await db();if(!c)return false;const row={song_id:String(o.song||'').slice(0,60),titulo:String(o.title||'').slice(0,120),tipo:o.tipo==='pedido'?'pedido':'edicao',nota:String(o.nota||'').slice(0,500)||null,dados:o.data?clean(typeof o.data==='string'?JSON.parse(o.data):o.data):null};
@@ -2786,6 +2790,34 @@ window.cnrCenter=true;
      $('dlgin').querySelectorAll('[data-co]').forEach(b=>b.onclick=()=>set(find(b.dataset.co),'aprovada'));$('dlgin').querySelectorAll('[data-cn]').forEach(b=>b.onclick=()=>set(find(b.dataset.cn),'recusada'));
      $('dlgin').querySelectorAll('[data-cv]').forEach(b=>b.onclick=async()=>{const r=find(b.dataset.cv);let i=-1;if(r.cifra_id){const {data:cf,error:ce}=await c.from('cifras').select('id,dados,status').eq('id',r.cifra_id).maybeSingle();if(ce||!cf){toast('Não achei a cifra de quem pediu.');return}songs.forEach((y,k)=>{if(y.cid===r.cifra_id&&y.admEdit)i=k});const x={...clean(cf.dados),id:'a'+cf.id.slice(0,8),cid:cf.id,cst:cf.status,g:'Correção pedida',rasc:1,tmp:1,admEdit:1};if(i<0){songs.push(x);i=songs.length-1}else Object.assign(songs[i],x)}else i=songs.findIndex(y=>y.id===r.song_id);if(i<0){toast('Essa música não está neste aparelho.');return}closeDlg();openSong(i);if(r.tipo==='pedido'&&r.cifra_id)toast('Toque em Editar cifra, corrija e depois marque como resolvida.');if(r.dados){try{CORR={id:songs[i].id,before:snap(songs[i]),preview:1};Object.assign(songs[i],clean(r.dados));render();toast('Mostrando a cifra com a correção. Ela ainda não foi aprovada.')}catch(e){}}})})}
  window.addEventListener('cnr-user',()=>{setTimeout(admCorBtn,500)});
+ /* pedidos pelo link: gravados na conta */
+ const PEDK=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+ const okLink=u=>!u||/^https:\/\/(www\.|m\.|music\.|open\.)?(youtube\.com|youtu\.be|spotify\.com|spotify\.link)\//i.test(u);
+ window.cnrSendPedido=async({t,a,u})=>{try{const c=await db();const uid=(me()||{}).id;if(!c||!uid)return false;t=String(t||'').trim().slice(0,120);a=String(a||'').trim().slice(0,120)||null;u=String(u||'').trim().slice(0,300)||null;if(!t||!okLink(u))return false;
+   const {data,error}=await c.from('pedidos').insert({titulo:t,artista:a,link:u}).select('id,titulo,artista,link,status,criado_em').single();if(error||!data)return false;
+   window.cnrPeds=[{id:data.id,t:data.titulo,a:data.artista,u:data.link,st:data.status,d:Date.parse(data.criado_em)},...(window.cnrPeds||[])];return true}catch(e){return false}};
+ let _ppP=null;function pullPedidos(){return _ppP||(_ppP=_pullPedidos().finally(()=>{_ppP=null}))}
+ async function _pullPedidos(){try{const c=await db();const uid=(me()||{}).id;if(!c||!uid)return;const {data,error}=await c.from('pedidos').select('id,titulo,artista,link,status,criado_em').eq('user_id',uid).order('criado_em',{ascending:false}).limit(50);if(error)return;
+   window.cnrPeds=data.map(r=>({id:r.id,t:r.titulo,a:r.artista,u:r.link,st:r.status,d:Date.parse(r.criado_em)}));
+   const MK='cnr_ped_mig_'+uid;if(!localStorage.getItem(MK)){let L=[];try{L=JSON.parse(localStorage.getItem('cnr_pedidos')||'[]')}catch(e){}if(!Array.isArray(L))L=[];let all=true;
+     const saveL=()=>{try{L.length?localStorage.setItem('cnr_pedidos',JSON.stringify(L)):localStorage.removeItem('cnr_pedidos')}catch(e){}};
+     for(const x of L.slice()){const drop=()=>{L=L.filter(y=>y!==x);saveL()};if(!x||!x.t){drop();continue}if(window.cnrPeds.some(y=>PEDK(y.t)===PEDK(x.t))){drop();continue}
+       let u=String(x.u||'').trim();if(/^http:\/\//i.test(u))u='https://'+u.slice(7);const ok=await window.cnrSendPedido({t:x.t,a:x.a,u:okLink(u)?u:null});if(ok)drop();else all=false}
+     if(all){try{localStorage.setItem(MK,'1');localStorage.removeItem('cnr_pedidos')}catch(e){}}}
+   try{pdUI()}catch(e){}}catch(e){}}
+ window.cnrPullPedidos=pullPedidos;
+ async function admPedBtn(){const box=$('vConta');if(!box)return;let b=$('admPed');if(!(await isAdm())){if(b)b.remove();return}
+   const c=await db();if(!c)return;const {count,error}=await c.from('pedidos').select('id',{count:'exact',head:true}).eq('status','pendente');if(error){if(b)b.remove();return}
+   if(!b){b=document.createElement('button');b.id='admPed';b.className='btn';b.style.cssText='width:100%;margin:4px 0';const a=$('admCor')||$('admCif')||$('gLogin');a.parentNode.insertBefore(b,a.nextSibling);b.onclick=admPedList}
+   b.textContent='Músicas pedidas'+(count?` (${count})`:'')}
+ async function admPedList(){const c=await db();if(!c)return;const {data,error}=await c.from('pedidos').select('id,titulo,artista,link,criado_em').eq('status','pendente').order('criado_em');
+   if(error){toast('Não deu para abrir a lista agora.');return}
+   dlg(`<h4>Músicas pedidas</h4>${data.length?`<div style="max-height:55vh;overflow:auto">${data.map(r=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${esc(r.titulo)}</b>${r.artista?`<br><span>${esc(r.artista)}</span>`:''}<br><small style="color:var(--mut)">pedido em ${new Date(r.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small>${r.link&&okLink(r.link)?`<div style="margin-top:6px;word-break:break-all"><a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer">${esc(r.link)}</a></div>`:''}<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-pn="${r.id}">Recusar</button><button class="btn pri" data-po="${r.id}">Marcar como pronta</button></div></div>`).join('')}</div>`:'<p style="color:var(--mut)">Nenhum pedido esperando.</p>'}<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" id="dC">Fechar</button></div>`,()=>{
+     $('dC').onclick=closeDlg;
+     const set=async(id,st,b)=>{b.disabled=true;const {data:u,error:e}=await c.from('pedidos').update({status:st,avaliado_em:new Date().toISOString()}).eq('id',id).select('id');if(e||!u||!u.length){b.disabled=false;toast('Não deu para salvar. Tente de novo.');return}toast(st==='pronta'?'Pedido marcado como pronto.':'Pedido recusado.');admPedList();admPedBtn()};
+     $('dlgin').querySelectorAll('[data-po]').forEach(b=>b.onclick=()=>set(b.dataset.po,'pronta',b));$('dlgin').querySelectorAll('[data-pn]').forEach(b=>b.onclick=()=>set(b.dataset.pn,'recusada',b))})}
+ window.addEventListener('cnr-user',()=>{window.cnrPeds=null;setTimeout(()=>{pullPedidos();admPedBtn()},600)});
+
  let _lpc=Date.now();window.cnrPullCifras=()=>{_lpc=Date.now();return pullCifras()};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me()&&Date.now()-_lpc>30000)window.cnrPullCifras()});
  const _show3=show;show=function(v){const r=_show3.apply(this,arguments);if(v==='conta')admBtn();return r};
  function purge(){try{localStorage.removeItem('cnr_job')}catch(e){}for(let i=songs.length-1;i>=0;i--)if(songs[i].cid)songs.splice(i,1);PL=PL.filter(p=>!UU.test(p.id));gone=[];known=new Set();ADMV=null;try{localStorage.setItem(PL_GONE,'[]');localStorage.setItem('cc-pl2',JSON.stringify(PL))}catch(e){}NK();renderPls();lists()}
