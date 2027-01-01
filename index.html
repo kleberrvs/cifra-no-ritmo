@@ -61,12 +61,17 @@ header .btn{min-height:44px;padding:0 16px;font-size:15px;border-radius:12px}
   radial-gradient(120% 60% at 50% 100%,rgba(47,107,255,.55),rgba(47,107,255,0) 70%),var(--navy)}
 .hero .txt{text-align:center}
 .hero h1 span{color:var(--sky)}
+.hero-vid .vid .band.um{left:4%;right:4%;bottom:0;aspect-ratio:auto}.hero-vid .vid .band.um img{position:static;height:auto;width:100%;transform:none}
+.hero .logo-g+.lead{margin-top:8px}
+.hero .logo-g{display:flex;justify-content:center;align-items:center;gap:clamp(7px,2vw,18px);font-size:clamp(33px,10.6vw,88px);line-height:1;letter-spacing:-.04em;white-space:nowrap}
+.hero .logo-g svg{width:clamp(42px,13.5vw,112px);flex:none}
+.hero .logo-g b{color:#fff;font-weight:800}
 .hero .lead{margin:14px auto 0;max-width:30em}
 .hero .ctas{display:grid;gap:10px;margin:22px auto 0;max-width:380px}
 .band{position:relative;margin:6px auto 0;max-width:560px;aspect-ratio:1/0.7}
 .hero-vid{margin:20px auto 0;max-width:560px;text-align:left;box-shadow:0 20px 50px rgba(0,0,0,.5),0 0 0 1px rgba(158,192,255,.2)}
-.hero-vid .vid{aspect-ratio:4/3}
-.hero-vid .band{position:absolute;left:6%;right:6%;bottom:0;margin:0;max-width:none}
+.hero-vid .vid{aspect-ratio:16/10}
+.hero-vid .band{position:absolute;left:5%;right:5%;bottom:0;margin:0;max-width:none}
 .vtitle{position:absolute;left:12px;top:10px;z-index:4;font-weight:800;font-size:15px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5)}
 .hero-vid .bigplay{z-index:5}
 .hero-vid .vid .band img{height:auto;bottom:2%}
@@ -275,27 +280,15 @@ section:has(.phwrap){padding-bottom:40px!important}
 <!-- 1. TOPO (escuro) com a banda -->
 <section class="hero dark" id="inicio">
   <div class="wrap txt">
-    <h1>A cifra no <span>tempo certo.</span></h1>
-    <p class="lead">Acordes por compasso, com os tempos marcados. Veja em 1 minuto como funciona.</p>
+    <h1 class="logo-g"><svg viewBox="20 20 160 162" aria-hidden="true"><path d="M100 178 C60 140 28 100 28 66 C28 36 60 24 100 24 C140 24 172 36 172 66 C172 100 140 140 100 178 Z" fill="#2F6BFF"/><polyline points="60,78 78,78 88,60 99,104 110,52 120,90 126,78 140,78" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lt"><b>Cifra</b> no Ritmo</span></h1>
+    <p class="lead">Acordes por compasso, com os tempos marcados. Envie uma música e o app monta a cifra para você.</p>
     <div class="player hero-vid">
       <div class="vid">
-        <span class="vtitle">Como funciona o Cifra no Ritmo</span>
-        <div class="band" aria-label="A banda do Cifra no Ritmo: capivara no violão, sabiá no microfone e ovelha nas baquetas">
-          <img class="cap" src="capivara-violao.webp" alt="Capivara tocando violão">
-          <img class="ove" src="ovelha-baquetas.webp" alt="Ovelha com baquetas de bateria">
-          <img class="sab" src="sabia-frente.webp" alt="Sabiá cantando no microfone">
+        <div class="band um">
+          <img src="banda.webp" alt="A banda do Cifra no Ritmo: capivara no violão, sabiá no microfone e ovelha nas baquetas">
         </div>
-        <span class="ex2">Vídeo de exemplo</span>
-        <button class="bigplay" aria-label="Tocar vídeo de exemplo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>
       </div>
-      <div class="vbar">
-        <span class="vt vcur">0:00</span>
-        <div class="prog"><div class="vfill"></div></div>
-        <span class="vt" data-len="60">1:00</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
       </div>
-    </div>
     <div class="ctas">
       <a class="btn main" href="#planos">Quero o Cifra no Ritmo</a>
       <a class="btn ghost" href="#exemplo">Ver o app por dentro</a>
@@ -347,45 +340,14 @@ section:has(.phwrap){padding-bottom:40px!important}
   <div class="wrap fold">
     <div>
       <h2>Envie a música que você gosta. O app monta a cifra.</h2>
-      <p class="lead">Mande o áudio e o Cifra no Ritmo sugere os acordes, os compassos e as partes. Você confere, ajusta o que precisar e já sai tocando.</p>
-      <div class="phwrap"><div class="phone shot"><div class="island"></div><div class="scr"><div class="status"><span>9:41</span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#0F1A3A"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><span class="bat"></span></span></div><img src="app-up.webp" alt="Tela de enviar música no app" loading="lazy"><div class="home"></div></div></div><div class="side"><div class="bubble">Manda que eu tiro.</div><img class="mascot" src="capivara-frente-violao.webp" alt="Capivara tocando violão"></div></div>
+      <p class="lead">Mande o áudio e o Cifra no Ritmo sugere os acordes, os compassos e as partes. Você confere, ajusta o que precisar e já sai tocando. As 10 primeiras músicas são grátis.</p>
+      <div class="phwrap"><div class="phone shot"><div class="island"></div><div class="scr"><div class="status"><span>9:41</span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#0F1A3A"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><span class="bat"></span></span></div><img src="app-enviar.webp" alt="Tela de enviar música no app" loading="lazy"><div class="home"></div></div></div><div class="side"><div class="bubble">Manda que eu tiro.</div><img class="mascot" src="capivara-frente-violao.webp" alt="Capivara tocando violão"></div></div>
       <div class="flow">
         <div><b>1</b>Envie o áudio da música</div>
         <div><b>2</b>O app sugere acordes e compassos</div>
         <div><b>3</b>Você revisa e toca junto</div>
       </div>
-      <p class="small">Função em fase de testes. Use gravações suas ou que você tem permissão para usar.</p>
-    </div>
-  </div>
-</section>
-
-<!-- AULAS (branco) com a ovelha joinha -->
-<section class="white" id="aulas">
-  <div class="wrap split rev">
-    <div>
-      <h2>Aprenda a ler a cifra no tempo.</h2>
-      <p class="lead">Aulas curtas, direto no celular, ensinando passo a passo a usar a cifra por compasso. Cada aula termina com você tocando junto.</p>
-      <div class="player" id="player">
-        <div class="vid">
-          <div class="board"><span>Aula 1</span><b>O que é um compasso</b><div class="mini"><i>G</i><i>D</i><i>Em</i><i>C</i></div></div>
-          <img src="capivara-frente-violao.webp" alt="Capivara tocando violão">
-          <span class="ex2">Imagem de exemplo</span>
-          <button class="bigplay" aria-label="Tocar aula de exemplo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>
-        </div>
-        <div class="vbar">
-          <span class="vt vcur">0:00</span>
-          <div class="prog"><div class="vfill"></div></div>
-          <span class="vt" data-len="150">2:30</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-        </div>
-      </div>
-      <div class="lessons" id="lessons"></div>
-      <div class="fill" style="margin-top:14px"><b>Para preencher</b>Quantas aulas, duração e se fazem parte do plano gratuito ou do completo.</div>
-    </div>
-    <div class="mwrap">
-      <div class="bubble">Eu te ensino.</div>
-      <img class="mascot" src="ovelha-ensinando.webp" alt="Ovelha ensinando, com o dedo para cima" style="width:min(60%,260px)">
+      <p class="small">Saiu algum acorde errado? Corrija você mesmo ou peça para a nossa equipe. É grátis. Use gravações suas ou que você tem permissão para usar.</p>
     </div>
   </div>
 </section>
@@ -405,46 +367,38 @@ section:has(.phwrap){padding-bottom:40px!important}
 <!-- 6. PLANOS (escuro) -->
 <section class="dark" id="planos">
   <div class="wrap">
-    <h2>Escolha como começar.</h2>
-    <p class="lead">Ver as cifras é grátis. Para praticar no ritmo, com som e metrônomo, passe para o Pro.</p>
+    <h2>Comece grátis. Assine se precisar de mais.</h2>
+    <p class="lead">O app é o mesmo nos dois planos. O que muda é quantas músicas suas ele transforma em cifra.</p>
     <div class="plans">
       <div class="plan">
         <h3>Grátis</h3>
         <div class="price">R$ 0</div>
+        <p class="note" style="margin-top:2px">sem cartão</p>
         <ul>
+          <li><span><b>10 músicas suas</b> transformadas em cifra, no total</span></li>
           <li>Todas as cifras do app, sem limite</li>
-          <li>Cifras por compasso com os tempos marcados</li>
-          <li>Intro, estrofe e refrão separados</li>
+          <li>Som dos acordes, metrônomo e karaokê</li>
+          <li>Mudar tom e BPM</li>
+          <li>Playlists e PDF para imprimir</li>
+          <li>Correção grátis com a nossa equipe</li>
         </ul>
-        <a class="btn ghost full" href="app/">Baixar grátis</a>
+        <a class="btn ghost full" href="https://cifranoritmo.com.br/">Começar grátis</a>
       </div>
       <div class="plan best">
-        <span class="badge">7 dias grátis</span>
+        <span class="badge">Para quem toca toda semana</span>
         <h3>Pro</h3>
         <div class="price">R$ 29,90<small> / mês</small></div>
-        <p class="note" style="margin-top:2px">ou R$ 179,90 por ano</p>
+        <p class="note" style="margin-top:2px">ou R$ 179,90 por ano, que dá R$ 14,99 por mês</p>
         <ul>
+          <li><span><b>50 músicas suas por mês</b> transformadas em cifra</span></li>
           <li>Tudo do plano Grátis</li>
-          <li>Tocar com som dos acordes</li>
-          <li>Modo karaokê</li>
-          <li>Metrônomo</li>
-          <li>Mudar tom e BPM</li>
-          <li>PDF para imprimir</li>
-          <li>Envie até 5 músicas por mês para o app montar a cifra</li>
+          <li>Cancele quando quiser e use até o fim do período pago</li>
+          <li>7 dias para pedir o dinheiro de volta</li>
         </ul>
-        <a class="btn main full" href="app/">Testar 7 dias grátis</a>
+        <a class="btn main full" id="assinar" href="https://cifranoritmo.com.br/">Assinar o Pro</a>
+        <p class="note" style="margin-top:10px">Pagamento pela Hotmart. Use na compra o mesmo e-mail da sua conta no app.</p>
       </div>
     </div>
-    <div class="fill" style="margin-top:16px"><b>Para preencher</b>Links das lojas nos botões.</div>
-  </div>
-</section>
-
-<!-- 7. DEPOIMENTOS (claro) -->
-<section class="white">
-  <div class="wrap">
-    <h2>O que os músicos dizem.</h2>
-    <div class="quotes" id="quotes"></div>
-    <p class="hint" style="text-align:left">Arraste para o lado para ver todos.</p>
   </div>
 </section>
 
@@ -470,22 +424,15 @@ section:has(.phwrap){padding-bottom:40px!important}
     <div class="ctas">
       <a class="btn main" href="#planos">Quero o Cifra no Ritmo</a>
     </div>
-    <div class="fill" style="margin:18px auto 0;max-width:380px"><b>Para preencher</b>Links da App Store e do Google Play quando o app estiver publicado.</div>
     <div class="duo"><img src="capivara-frente-violao.webp" alt="Capivara tocando violão"><img src="sabia-comemorando.webp" alt="Sabiá comemorando"><img src="ovelha-metronomo.webp" alt="Ovelha com metrônomo"></div>
   </div>
 </section>
 
 <footer>
   <div style="display:flex;justify-content:center;margin-bottom:12px"><span class="brand"><svg class="sym" viewBox="20 20 160 162" aria-hidden="true"><path d="M100 178 C60 140 28 100 28 66 C28 36 60 24 100 24 C140 24 172 36 172 66 C172 100 140 140 100 178 Z" fill="#2F6BFF"/><polyline points="60,78 78,78 88,60 99,104 110,52 120,90 126,78 140,78" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="110" cy="52" r="9" fill="#E2702B"/></svg><span class="bt">Cifra <span>no Ritmo</span></span></span></div>
-  <p>A cifra no tempo certo.</p>
-  <p style="margin-top:8px"><span class="fill inline" style="font-size:13px">Contato, redes sociais e CNPJ</span></p>
+  <p>Envie a música. O app monta a cifra.</p>
+  <p style="margin-top:8px"><a href="mailto:contato@cifranoritmo.com.br">contato@cifranoritmo.com.br</a></p>
 </footer>
-
-<!-- WHATSAPP: troque PREENCHER pelo número com DDI e DDD, só números. Ex.: 5511999999999 -->
-<a class="wa" id="wa" data-numero="PREENCHER" href="#" aria-label="Falar no WhatsApp">
-  <span class="f">Fale comigo</span>
-  <span class="b"><svg viewBox="0 0 32 32" fill="#fff"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3.2 29l6.4-1.7c2 1.1 4.2 1.6 6.4 1.6 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.5c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.8 1 1-3.7-.3-.4c-1.1-1.7-1.7-3.8-1.7-5.9C5.2 9.9 10 5.2 16 5.2s10.8 4.7 10.8 10.6S22 26.5 16 26.5zm5.9-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg></span>
-</a>
 
 <script>
 {
@@ -514,40 +461,20 @@ section:has(.phwrap){padding-bottom:40px!important}
     ['pdf','PDF para imprimir','Uma folha limpa e clara, com os compassos e os tempos.']
   ].map(feat).join('');
 
-  /* ---------- depoimentos (substituir pelos reais) ---------- */
-  const av = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
-  document.getElementById('quotes').innerHTML = [
-    ['Nome da pessoa','Violonista · Igreja e cidade'],
-    ['Nome da pessoa','Ministro de louvor · Igreja e cidade'],
-    ['Nome da pessoa','Baterista · Igreja e cidade']
-  ].map(([n,r])=>`<figure class="q" style="margin:0"><span class="ex">Exemplo, substituir por depoimento real</span><blockquote>Cole aqui o depoimento real de quem usou o app, com a autorização da pessoa para publicar o nome e a foto.</blockquote><figcaption class="who"><span class="av">${av}</span><span><div class="n">${n}</div><div class="r">${r}</div></span></figcaption></figure>`).join('');
-
-  /* ---------- aulas ---------- */
-  document.getElementById('lessons').innerHTML = [
-    ['O que é um compasso','Entenda os quadrinhos e as bolinhas.'],
-    ['Contando os tempos','Quando trocar de acorde, sem adivinhar.'],
-    ['Intro, estrofe e refrão','Como seguir as partes da música.'],
-    ['Tocando com o metrônomo','Do devagar até o andamento do culto.']
-  ].map(([t,d],i)=>`<div class="les"><div class="th"><b>${i+1}</b><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></div><div><h3>${t}</h3><p>${d}</p></div></div>`).join('');
-
-  /* ---------- players de exemplo ---------- */
-  document.querySelectorAll('.player').forEach(pl=>{ const b=pl.querySelector('.bigplay'), f=pl.querySelector('.vfill'), c=pl.querySelector('.vcur'), L=+pl.querySelector('[data-len]').dataset.len; let t=0, iv=null;
-    b.addEventListener('click',()=>{ if(iv){clearInterval(iv);iv=null;b.style.opacity=1;return;} b.style.opacity=.35;
-      iv=setInterval(()=>{t=(t+1)%(L+1);f.style.width=(t/L*100)+'%';c.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');},250); }); });
-
   /* ---------- perguntas ---------- */
   document.getElementById('faq').innerHTML = [
     ['O que é cifra por compasso?','É a cifra dividida em quadrinhos, um para cada compasso, com bolinhas mostrando quantos tempos cada acorde dura. Assim você sabe exatamente quando trocar de acorde.'],
     ['Preciso saber ler partitura?','Não. Se você já toca com cifra, vai entender na hora. As bolinhas fazem o papel da contagem.'],
-    ['Que músicas tem no app?','O foco inicial é o louvor gospel, só com músicas licenciadas. O app mostra os acordes e a divisão dos compassos, e toca com o som do próprio app, sem usar a gravação original.'],
-    ['Funciona no celular?','Sim, o app foi feito pensando primeiro no celular.'],
-    ['Quanto custa?','Ver as cifras é grátis e sem limite. O Pro libera tocar com som, metrônomo, mudar tom e BPM, PDF e envio de músicas, por R$ 29,90 por mês ou R$ 179,90 por ano, com 7 dias para testar.']
+    ['Que músicas tem no app?','O foco é o louvor. Você encontra cifras prontas no app e pode enviar as músicas que a sua equipe toca.'],
+    ['A cifra sai sempre certa?','O app acerta boa parte dos acordes e dos tempos, mas pode errar. Você mesmo corrige no app, ou pede para a nossa equipe corrigir sem pagar nada.'],
+    ['Funciona no celular?','Sim, o app foi feito pensando primeiro no celular. Ele abre no navegador, sem precisar baixar nada.'],
+    ['Quanto custa?','Você usa o app e envia 10 músicas de graça, sem cartão. Para enviar mais, o Pro dá 50 músicas por mês, por R$ 29,90 por mês ou R$ 179,90 por ano.'],
+    ['Posso cancelar?','Sim, quando quiser. Você continua no Pro até o fim do período que já pagou.']
   ].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 
-  /* ---------- whatsapp ---------- */
-  const wa = document.getElementById('wa'), num = (wa.dataset.numero || '').replace(/\D/g,'');
-  if (num.length >= 10){ wa.href = 'https://wa.me/' + num; wa.target = '_blank'; wa.rel = 'noopener'; wa.classList.add('ok'); }
-  else wa.addEventListener('click', e => e.preventDefault());
+  /* ---------- link de compra da Hotmart (preencher quando o produto for aprovado) ---------- */
+  const HOTMART_PRO_URL = '';
+  if (/^https:\/\//.test(HOTMART_PRO_URL)) document.getElementById('assinar').href = HOTMART_PRO_URL;
 }
 </script>
 </body>
