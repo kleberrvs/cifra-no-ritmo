@@ -749,7 +749,7 @@ div.banner2.lc b{font-size:clamp(17px,4.7vw,30px)!important}
     <div class="ordem hide" id="ordem"></div>
     <div class="sheet" id="sheet"></div>
     <p class="note" id="sNote" style="padding-top:18px"></p>
-    <div class="edfoot"><span>Viu algum erro nesta cifra?</span><button class="chip" id="edBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Editar cifra</button></div>
+    <div class="edfoot"><span>Viu algum erro nesta cifra?</span><button class="chip" id="edBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Editar cifra</button><button class="chip hide" id="edAsk">Pedir correção grátis</button></div>
   </section>
 <div id="edBar" class="hide"><span>Modo edição</span><button id="edInfo">Dados da música</button><button id="edDone">Pronto</button></div>
   <div id="ed" class="hide" role="dialog" aria-label="Editar"><div class="card" id="edCard"></div></div>
@@ -1065,7 +1065,7 @@ function planUI(){const pro=isPro();
  $('pFree').textContent=pro?'Voltar':'Continuar no grátis';$('proFine').textContent=PLAN.k==='free'?(per==='m'?'Sem cobrança hoje. Depois R$ 29,90/mês. Cancele quando quiser.':'Sem cobrança hoje. Depois R$ 179,90/ano. Cancele quando quiser.'):'Cancele quando quiser em Minha conta.';if(!$('sBand').src)$('sBand').src=document.querySelector('#splash img').src;$('pPro').textContent=PLAN.k==='trial'?'Assinar o Pro':PLAN.k==='pro'?'Plano atual':'Testar 7 dias grátis';$('pPro').disabled=PLAN.k==='pro';
  $('aPlan').textContent=PLAN.k==='pro'?'Pro':PLAN.k==='trial'?'Pro (teste grátis)':'Grátis';
  $('aPlanTxt').textContent=PLAN.k==='pro'?'Tudo liberado. Obrigado por assinar.':PLAN.k==='trial'?`Faltam ${daysLeft()} dias de teste.`:'Todas as cifras liberadas. Recursos de prática no Pro.';
- $('uSong').textContent=pro?'Tudo liberado':'Só ver cifras';document.body.classList.toggle('isPro',pro);$('uUp').textContent=pro?PLAN.ups+' de 5':'Só no Pro';
+ $('uSong').textContent=pro?'Tudo liberado':'Só ver cifras';document.body.classList.toggle('isPro',pro);$('uUp').textContent=pro?PLAN.ups+' de 5':'Só no Pro';try{window.cnrCotaUI&&window.cnrCotaUI()}catch(e){}
  $('aSee').textContent=pro?'Ver planos':'Conhecer o Pro';$('aCancel').classList.toggle('hide',!pro)}
 const PW={play:['Gostou? Continue tocando no Pro','No grátis você ouve os primeiros compassos com som. No Pro toca a música inteira, no ritmo.'],
 kar:['Karaokê é do Pro','Toque a música inteira em tela cheia, com o acorde grande e a letra.'],pdf:['PDF é do Pro','Baixe a cifra pronta para imprimir, já no tom escolhido.'],
@@ -1081,7 +1081,7 @@ const _openSong=openSong;openSong=function(i,keep){freeBeats=0;_openSong(i,keep)
 let freeBeats=0;const FREE_BEATS=32;
 const _tick=tick;tick=function(){if(!isPro()){freeBeats++;if(freeBeats>FREE_BEATS){pause();freeBeats=0;paywall('play');return}}_tick()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pro]');if(b&&!isPro()){e.stopImmediatePropagation();e.preventDefault();paywall(b.dataset.pro)}},true);
-const _pick=pickFile;pickFile=function(f){if(!f)return;if(!isPro()){paywall('up');$('file').value='';return}if(PLAN.ups>=5){$('payH').textContent='Você já usou os 5 envios do mês';return}PLAN.ups++;savePlan();_pick(f)};
+const _pick=pickFile;pickFile=function(f){if(!f)return;if(!isPro()){paywall('up');$('file').value='';return}const _isAud=!/\.json$/i.test(f.name||'');if(_isAud&&window.cnrApiUrl&&window.cnrApiUrl()){if(window.cnrCotaZero&&window.cnrCotaZero()){toast('Você já usou suas 10 músicas.');$('file').value='';return}_pick(f);return}if(PLAN.ups>=5){$('payH').textContent='Você já usou os 5 envios do mês';return}PLAN.ups++;savePlan();_pick(f)};
 $('file').onchange=e=>pickFile(e.target.files[0]);
 planUI();
 $('fCover').onclick=()=>show('cifra');$('fTitle').onclick=()=>show('cifra');
@@ -1251,10 +1251,10 @@ $('pdT').addEventListener('keydown',e=>{if(e.key==='Enter')$('pdGo').click()});
 const CR_KEY='cnr_corr';let CORR=null;const crs=()=>{try{return JSON.parse(localStorage.getItem(CR_KEY)||'[]')}catch(e){return[]}};const crSet=L=>{try{localStorage.setItem(CR_KEY,JSON.stringify(L))}catch(e){}};
 const snap=s=>JSON.stringify({t:s.t,a:s.a,bpm:s.bpm,key:s.key,sp:s.sp,secs:s.secs});
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
-const _edSave=edSave;edSave=function(){if(CORR)return;_edSave()};
-function edLabel(){const s=songs[cur];$('edBtn').lastChild.textContent=s&&s.mine?'Editar cifra':'Corrigir cifra'}
+const _edSave=edSave;edSave=function(){if(CORR)return;_edSave();try{const s=songs[cur];if(s&&s.admEdit&&s.cid&&window.cnrAdmSave){clearTimeout(window._smT);window._smT=setTimeout(()=>window.cnrAdmSave(s),1200)}else if(s&&s.mine&&s.cid&&window.cnrSaveMine){s.dirty=1;try{localStorage.setItem('cnr_new',JSON.stringify(songs.filter(x=>x.mine)))}catch(e){}clearTimeout(window._smT);window._smT=setTimeout(()=>window.cnrSaveMine(s),1200)}}catch(e){}};
+function edLabel(){const s=songs[cur];$('edBtn').lastChild.textContent=s&&(s.mine||s.admEdit)?'Editar cifra':'Corrigir cifra';const k=$('edAsk');if(k)k.classList.toggle('hide',!(s&&s.mine))}
 const _render2=render;render=function(){_render2();edLabel();if(CORR){$('edBar').firstChild.textContent='Corrigindo a cifra';$('edDone').textContent='Enviar correção'}else{$('edBar').firstChild.textContent='Modo edição';$('edDone').textContent='Pronto'}};
-$('edBtn').onclick=()=>{stop();if(CORR&&CORR.preview)crRestore();const s=songs[cur];CORR=s.mine?null:{id:s.id,before:snap(s)};edMode(true);$('edBar').scrollIntoView({block:'start'});if(CORR)toast('Toque num compasso ou no nome da parte para corrigir.')};
+$('edBtn').onclick=()=>{stop();if(CORR&&CORR.preview)crRestore();const s=songs[cur];CORR=(s.mine||s.admEdit)?null:{id:s.id,before:snap(s)};edMode(true);$('edBar').scrollIntoView({block:'start'});if(CORR)toast('Toque num compasso ou no nome da parte para corrigir.')};
 function crDiff(a,b){const A=JSON.parse(a),B=JSON.parse(b);let n=0;const fa=A.secs.map(x=>JSON.stringify(x)),fb=B.secs.map(x=>JSON.stringify(x));const L=Math.max(fa.length,fb.length);for(let i=0;i<L;i++)if(fa[i]!==fb[i])n++;const info=['t','a','bpm','key'].filter(k=>A[k]!==B[k]).length;return {parts:n,info}}
 function crRestore(){if(!CORR)return;const s=songs.find(x=>x.id===CORR.id);if(s)Object.assign(s,JSON.parse(CORR.before));CORR=null}
 $('edDone').onclick=()=>{if(!CORR){edMode(false);return}const s=songs[cur],after=snap(s),d=crDiff(CORR.before,after);
@@ -1262,7 +1262,7 @@ $('edDone').onclick=()=>{if(!CORR){edMode(false);return}const s=songs[cur],after
  edOpen(`<h3>Enviar correção</h3><p class="hint">Você mudou ${d.parts?d.parts+(d.parts>1?' partes':' parte'):''}${d.parts&&d.info?' e ':''}${d.info?'os dados da música':''}. A equipe confere e, se estiver certo, entra na cifra de todo mundo.</p>
  <label>O que você corrigiu? (opcional)<textarea id="edNote" placeholder="Ex.: no refrão o D dura 2 compassos"></textarea></label>
  <button class="lbtn" id="crSend">Enviar correção</button><button class="btn2" id="crKeep">Continuar corrigindo</button><button class="plink" id="crDrop">Descartar correção</button>`);
- $('crSend').onclick=()=>{const L=crs();L.unshift({id:Date.now(),song:s.id,title:s.t,data:after,before:CORR.before,note:$('edNote').value.trim(),d:Date.now(),st:'p',sum:d});crSet(L);edClose();crRestore();edMode(false);crUI();toast('Correção enviada. Obrigado. A equipe vai conferir.')};
+ let _crBusy=false;$('crSend').onclick=async()=>{if(_crBusy)return;_crBusy=true;$('crSend').disabled=true;let ok=false;try{ok=window.cnrSendCorr?await window.cnrSendCorr({song:s.id,title:s.t,cid:s.cid||null,tipo:'edicao',nota:$('edNote').value.trim(),data:after}):false}catch(_){}if(!ok){_crBusy=false;$('crSend').disabled=false;toast('Não deu para enviar a correção agora. Confira a internet e tente de novo. Sua correção continua aqui.');return}const L=crs();L.unshift({id:Date.now(),song:s.id,title:s.t,data:after,before:CORR.before,note:$('edNote').value.trim(),d:Date.now(),st:'p',sum:d});crSet(L);edClose();crRestore();edMode(false);crUI();toast('Correção enviada. Obrigado. A equipe vai conferir.')};
  $('crKeep').onclick=edClose;$('crDrop').onclick=()=>{edClose();crRestore();edMode(false)}};
 const _show2=show;show=function(v){if(CORR&&v!=='cifra'){crRestore()}if(v==='conta')crUI();return _show2(v)};
 function rqUI(){const el=$('rqL');el.innerHTML='';const r=reqs();if(!r.length){const p=document.createElement('p');p.className='hint2';p.textContent='Nenhum pedido por enquanto.';el.appendChild(p);return}
@@ -1618,20 +1618,20 @@ const _chpOpen0=chpOpen;chpOpen=function(raw){const nm=tr(raw);if(nm!==CHP_LAST)
   loader('Criando a cifra',()=>{const s=impNorm(o);s.g='Minhas músicas';songs.push(s);try{localStorage.setItem(NEW_KEY,JSON.stringify(songs.filter(x=>x.mine)))}catch(e){}created(songs.length-1)})}
  /* motor no servidor: só liga quando houver URL */
  const CIFRA_API_URL='https://kleberrvs--cifra-no-ritmo-web.us-east.modal.run';
- const apiUrl=()=>{const o=localStorage.getItem('cnr_api');if(o)return o.trim().replace(/\/+$/,'');return /(^|\.)(kleberrvs\.github\.io|cifranoritmo\.com\.br)$|\.vercel\.app$/.test(location.hostname)?CIFRA_API_URL:''};
+ const apiUrl=()=>{const o=localStorage.getItem('cnr_api');if(o)return o.trim().replace(/\/+$/,'');return /(^|\.)(kleberrvs\.github\.io|cifranoritmo\.com\.br)$|\.vercel\.app$/.test(location.hostname)?CIFRA_API_URL:''};window.cnrApiUrl=apiUrl;
  function loaderLive(txt){$('result').classList.add('hide');const st=$('steps');st.classList.remove('hide');
   st.innerHTML=`<div class="up1"><div class="up1t"><b id="up1t">${txt}</b><em id="up1p">0%</em></div><div class="up1b"><i id="up1i"></i></div><small id="up1s">Andamento, compassos, partes e acordes da música inteira</small></div>`;
   let p=0,stop=false;const t=setInterval(()=>{if(stop)return;p=p+(95-p)*.008;$('up1i').style.width=p+'%';$('up1p').textContent=Math.round(p)+'%'},300);
   return {msg:(a,b)=>{if(a)$('up1t').textContent=a;if(b)$('up1s').textContent=b},end:()=>{stop=true;clearInterval(t);$('up1i').style.width='100%';$('up1p').textContent='100%';setTimeout(()=>st.classList.add('hide'),250)},fail:()=>{stop=true;clearInterval(t);st.classList.add('hide')}}}
  async function fromServer(file,url,rid){if(!rid&&file.size>25*1024*1024){toast('O arquivo passa de 25 MB. Envie uma versão menor.');reset();return}
   $('fname').textContent=rid?'Sua música':file.name;const L=loaderLive(rid?'Continuando a análise':'Enviando a música');
-  const err=async r=>{let d='';try{d=(await r.json()).detail||''}catch(e){}return d||({400:'Não consegui ler esse áudio.',413:'O arquivo é grande demais (até 25 MB e 10 minutos).'}[r.status]||STOP)};
-  const STOP='O envio está parado no momento. Tente de novo mais tarde.';let id=rid;if(!rid)try{const r=await fetch(url+'/cifra',{method:'POST',headers:{'Content-Type':file.type||'application/octet-stream','X-Nome':encodeURIComponent(file.name)},body:file});
-   if(!r.ok){L.fail();toast(await err(r));reset();return}id=(await r.json()).id;if(!id)throw 0}catch(e){L.fail();toast(STOP);reset();return}
+  const err=async r=>{let d='';try{d=(await r.json()).detail||''}catch(e){}return d||({400:'Não consegui ler esse áudio.',401:'Entre na sua conta para enviar músicas.',429:'Você já usou suas 10 músicas.',413:'O arquivo é grande demais (até 25 MB e 10 minutos).'}[r.status]||STOP)};
+  const STOP='O envio está parado no momento. Tente de novo mais tarde.';let id=rid;if(!rid)try{const _ah=window.cnrAuthHdr?await window.cnrAuthHdr():{};const r=await fetch(url+'/cifra',{method:'POST',headers:{'Content-Type':file.type||'application/octet-stream','X-Nome':encodeURIComponent(file.name),..._ah},body:file});
+   if(!r.ok){L.fail();if(r.status===401){toast('Entre na sua conta para enviar músicas.');try{window.cnrAuth.open('in')}catch(_){}}else toast(await err(r));reset();if(r.status===429&&window.cnrCota)window.cnrCota();return}id=(await r.json()).id;if(!id)throw 0}catch(e){L.fail();toast(STOP);reset();return}
   L.msg('Analisando a música','Leva cerca de 1 minuto (no máximo 2). Se a tela apagar, é só voltar para o app.');try{const _u=window.cnrAuth&&window.cnrAuth.me&&window.cnrAuth.me();localStorage.setItem('cnr_job',JSON.stringify({id,url,t:Date.now(),uid:_u?_u.id:null}))}catch(e){}
   const t0=Date.now();let busyHidden=false;const unvis=()=>document.removeEventListener('visibilitychange',vis);const done=()=>{try{localStorage.removeItem('cnr_job')}catch(e){}unvis()};const vis=()=>{if(!document.hidden&&busyHidden){busyHidden=false;nf=0;poll()}};document.addEventListener('visibilitychange',vis);
   const poll=async()=>{if(document.hidden){busyHidden=true;return}try{const r=await fetch(url+'/cifra/'+encodeURIComponent(id));if(!r.ok){done();L.fail();toast(await err(r));reset();return}
-    const o=await r.json();if(o.estado==='pronta'&&o.cifra){let jj=null;try{jj=JSON.parse(localStorage.getItem('cnr_job')||'null')}catch(_){}const cu=window.cnrAuth&&window.cnrAuth.me&&window.cnrAuth.me();if(jj&&jj.id===id&&jj.uid&&(!cu||cu.id!==jj.uid)){unvis();L.fail();reset();return}done();L.end();setTimeout(()=>{try{const s=impNorm(o.cifra);s.g='Minhas músicas';s.mine=1;songs.push(s);window.cnrSendCifra&&window.cnrSendCifra(s);window.cnrNameCifra&&window.cnrNameCifra(s);try{localStorage.setItem(NEW_KEY,JSON.stringify(songs.filter(x=>x.mine)))}catch(e){}PLAN.ups++;savePlan();created(songs.length-1)}catch(e){toast('A cifra veio num formato que não reconheci.');reset()}},300);return}
+    const o=await r.json();if(o.estado==='pronta'&&o.cifra){let jj=null;try{jj=JSON.parse(localStorage.getItem('cnr_job')||'null')}catch(_){}const cu=window.cnrAuth&&window.cnrAuth.me&&window.cnrAuth.me();if(jj&&jj.id===id&&jj.uid&&(!cu||cu.id!==jj.uid)){unvis();L.fail();reset();return}done();L.end();setTimeout(()=>{try{const s=impNorm(o.cifra);s.g='Minhas músicas';s.mine=1;songs.push(s);window.cnrSendCifra&&window.cnrSendCifra(s);window.cnrNameCifra&&window.cnrNameCifra(s);try{localStorage.setItem(NEW_KEY,JSON.stringify(songs.filter(x=>x.mine)))}catch(e){}PLAN.ups++;savePlan();created(songs.length-1);setTimeout(()=>{try{const d=$('draft');if(d&&!d.querySelector('.freefix'))d.insertAdjacentHTML('beforeend','<p class="upmsg freefix">Saiu algum acorde errado? Corrija você mesmo ou peça para a nossa equipe. É grátis.</p>')}catch(_){}window.cnrCota&&window.cnrCota()},60)}catch(e){toast('A cifra veio num formato que não reconheci.');reset()}},300);return}
     if(o.estado==='erro'){done();L.fail();toast(o.motivo||'Não consegui fazer a cifra dessa música.');reset();return}
     if(Date.now()-t0>10*60*1000){done();L.fail();toast(STOP);reset();return}
     nf=0;setTimeout(poll,3000)}catch(e){if(document.hidden){busyHidden=true;return}if(++nf>=6){unvis();L.fail();toast('A internet caiu durante a análise. Abra o app de novo que eu continuo de onde parou.');reset();return}setTimeout(poll,4000)}};let nf=0;setTimeout(poll,3000)}
@@ -2711,13 +2711,28 @@ window.cnrCenter=true;
  window.cnrSendCifra=s=>{try{Object.defineProperty(s,'_sp',{value:sendCifra(s),enumerable:false,writable:true,configurable:true})}catch(e){}};
   window.cnrRenameCifra=async s=>{try{if(s._sp)await s._sp;if(!s.cid)return;const c=await db();if(!c)return;const dados={...s};delete dados.cid;delete dados.cst;delete dados._sp;
     await c.from('cifras').update({titulo:s.t||'Sem título',artista:s.a||null,dados}).eq('id',s.cid).eq('status','pendente')}catch(e){}};
+ /* cifras que a equipe mudou direto no banco: na migração vale a cópia do banco (a local fica guardada em cnr_bkp) */
+ const TEAM_IDS=['3371c5dc-3d40-4dd6-821a-9ff13f8fb23b','dd17b708-fcca-4d60-b7a8-c20b8c5e1fd4'];
+ const CMP=o=>{const c=clean(o);delete c.sp;delete c.lev;return JSON.stringify(c)};
+ const TEAMF=(x,d)=>{let ch=false;['sp','lev'].forEach(k=>{if(d[k]!==undefined){if(x[k]!==d[k]){x[k]=d[k];ch=true}}else if(x[k]!==undefined){delete x[k];ch=true}});return ch};
+ const BKP=(cid,x)=>{try{const B=JSON.parse(localStorage.getItem('cnr_bkp')||'{}');if(!B[cid])B[cid]={em:Date.now(),dados:clean(x)};localStorage.setItem('cnr_bkp',JSON.stringify(B))}catch(e){}};
+ const SENT=()=>{try{return JSON.parse(localStorage.getItem('cnr_corr_sent')||'{}')}catch(e){return{}}};
+ window.cnrMarkSent=s=>{try{if(!s||!s.cid)return;const S=SENT();S[s.cid]=CMP(s);localStorage.setItem('cnr_corr_sent',JSON.stringify(S))}catch(e){}};
+ window.cnrWasSent=s=>!!(s&&s.cid&&SENT()[s.cid]===CMP(s));
  async function pullCifras(){const c=await db();if(!c)return;const u=me();try{
-   const a=await c.from('cifras').select('id,user_id,titulo,artista,dados,status').eq('user_id',u.id).in('status',['pendente','aprovada']).order('criado_em');const b=await c.rpc('cifras_aprovadas');if(a.error&&b.error)return;let ch=false;
+   const a=await c.from('cifras').select('id,user_id,titulo,artista,dados,status').eq('user_id',u.id).in('status',['pendente','aprovada']).order('criado_em');const b=await c.rpc('cifras_aprovadas');if(a.error&&b.error)return;let ch=false;const MK='cnr_dirty_mig_'+u.id;const mig=!a.error&&Array.isArray(a.data)&&!localStorage.getItem(MK);
    const data=(a.data||[]).map(r=>({...r,own:true})).concat((b.data||[]).filter(r=>!(a.data||[]).some(z=>z.id===r.id)).map(r=>({...r,status:'aprovada',own:false})));
    data.forEach(r=>{const own=r.own;if(!own&&r.status!=='aprovada')return;let x=songs.find(y=>y.cid===r.id);
-     if(own){if(x){if(x.cst!==r.status){x.cst=r.status;ch=true}}else{x={...clean(r.dados),id:'c'+r.id.slice(0,8),cid:r.id,cst:r.status,mine:1,g:'Minhas músicas'};songs.push(x);ch=true}}
+     if(own){if(x){if(x.cst!==r.status){x.cst=r.status;ch=true}if(r.dados){try{const d=clean(r.dados);if(TEAMF(x,d))ch=true;const a=CMP(x),b=CMP(d);
+       if(mig&&x.mine&&a!==b){if(TEAM_IDS.includes(r.id)){BKP(r.id,x);delete x.dirty;Object.assign(x,d);ch=true;if(songs[cur]===x)render()}else{x.dirty=1;ch=true}}
+       else if(a===b){if(x.dirty){delete x.dirty;ch=true}}else if(!x.dirty){Object.assign(x,d);ch=true;if(songs[cur]===x)render()}}catch(e){}}}else{x={...clean(r.dados),id:'c'+r.id.slice(0,8),cid:r.id,cst:r.status,mine:1,g:'Minhas músicas'};songs.push(x);ch=true}}
      else if(!x){x={...clean(r.dados),id:'c'+r.id.slice(0,8),cid:r.id,cst:'aprovada',g:'Da comunidade',rasc:1};songs.push(x);ch=true}});
-   if(ch){try{window.cnrApplySPX&&cnrApplySPX()}catch(e){}NK();lists();renderPls()}admBtn()}catch(e){}}
+   if(ch){try{window.cnrApplySPX&&cnrApplySPX()}catch(e){}NK();lists();renderPls()}if(mig){NK();try{localStorage.setItem(MK,'1')}catch(e){}}admBtn();pushDirty()}catch(e){}}
+ /* edições presas no aparelho: reenviar as pendentes, oferecer correção nas aprovadas */
+ let _pdR=false;const _offered=new Set();const keepL=()=>{try{return JSON.parse(localStorage.getItem('cnr_keep_local')||'[]')}catch(e){return[]}};
+ async function pushDirty(){if(_pdR)return;_pdR=true;try{for(const x of songs.filter(y=>y.mine&&y.cid&&y.dirty)){if(x.cst==='pendente')await window.cnrSaveMine(x);
+   else if(x.cst==='aprovada'&&!_offered.has(x.cid)&&!keepL().includes(x.cid)&&!window.cnrWasSent(x)&&window.cnrOfferCorr){_offered.add(x.cid);window.cnrOfferCorr(x,true)}}}catch(e){}_pdR=false}
+ window.cnrKeepLocal=cid=>{try{const L=keepL();if(!L.includes(cid)){L.push(cid);localStorage.setItem('cnr_keep_local',JSON.stringify(L.slice(-100)))}}catch(e){}};
  /* aprovar cifras (só o Kleber) */
  async function admBtn(){const box=$('vConta');if(!box)return;let b=$('admCif');if(!(await isAdm())){if(b)b.remove();return}
    const c=await db();if(!c)return;const {count}=await c.from('cifras').select('id',{count:'exact',head:true}).eq('status','pendente');
@@ -2729,6 +2744,49 @@ window.cnrCenter=true;
      $('dC').onclick=closeDlg;const set=async(id,st)=>{const {error}=await c.from('cifras').update({status:st,avaliado_em:new Date().toISOString()}).eq('id',id);toast(error?'Não deu para salvar. Tente de novo.':st==='aprovada'?'Cifra aprovada. Já aparece para todos.':'Cifra recusada.');admList();admBtn()};
      $('dlgin').querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>set(b.dataset.ok,'aprovada'));$('dlgin').querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>set(b.dataset.no,'recusada'));
      $('dlgin').querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const r=data.find(x=>x.id===b.dataset.ver);let i=songs.findIndex(y=>y.cid===r.id);if(i<0){songs.push({...clean(r.dados),id:'v'+r.id.slice(0,8),cid:r.id,cst:'pendente',g:'Para aprovar',rasc:1,tmp:1});i=songs.length-1}closeDlg();openSong(i)})})}
+
+ /* limite de 10 músicas por conta (quem conta é o motor) */
+ const tok=async()=>{try{const c=await db();if(!c)return null;const {data}=await c.auth.getSession();return data&&data.session&&data.session.access_token||null}catch(e){return null}};
+ window.cnrAuthHdr=async()=>{const t=await tok();return t?{Authorization:'Bearer '+t}:{}};
+ let QUOTA=null;
+ window.cnrCotaZero=()=>!!(QUOTA&&QUOTA.limite>0&&QUOTA.usadas>=QUOTA.limite);
+ function cotaUI(){const up=$('vUp');if(up&&!$('upCota')){const p=document.createElement('p');p.id='upCota';p.style.cssText='margin:6px 0 0;font-weight:600';const f=document.createElement('p');f.id='upFree';f.style.cssText='margin:4px 0 0;color:var(--mute);font-size:14px';f.textContent='Saiu algum acorde errado? Corrija você mesmo ou peça para a nossa equipe. É grátis.';const i=$('upIntro');if(i){i.after(p);p.after(f)}}
+   const el=$('upCota'),zero=window.cnrCotaZero();
+   if(el){if(!QUOTA){el.textContent='';el.style.display='none'}else{el.style.display='';const r=Math.max(0,QUOTA.limite-QUOTA.usadas);el.textContent=zero?`Você já usou suas ${QUOTA.limite} músicas. Por enquanto, esse é o limite de cada conta.`:`Restam ${r} de ${QUOTA.limite} músicas.`;el.style.color=zero?'#c0392b':''}}
+   const d=$('drop'),fi=$('file');if(d){d.style.opacity=zero?'.45':'';d.style.pointerEvents=zero?'none':''}if(fi)fi.disabled=zero;
+   const u=$('uUp');if(u&&QUOTA){u.textContent=`${QUOTA.usadas} de ${QUOTA.limite} usadas`;const lb=u.previousElementSibling;if(lb&&lb.tagName==='B')lb.textContent='Músicas enviadas'}}
+ window.cnrCotaUI=cotaUI;
+ async function cota(){try{const u=window.cnrApiUrl&&window.cnrApiUrl();if(!u||!me()){QUOTA=null;cotaUI();return}const h=await window.cnrAuthHdr();if(!h.Authorization)return;const r=await fetch(u+'/cota',{headers:h});if(!r.ok)return;const o=await r.json();if(Number.isFinite(+o.usadas)&&Number.isFinite(+o.limite)){QUOTA={usadas:+o.usadas,limite:+o.limite};cotaUI()}}catch(e){}}
+ window.cnrCota=cota;
+ window.addEventListener('cnr-user',()=>{QUOTA=null;cotaUI();cota()});
+ {const _sh=show;show=function(v){const r=_sh.apply(this,arguments);if(v==='up'||v==='conta'){cotaUI();cota()}if(v==='conta')setTimeout(()=>{try{admCorBtn()}catch(e){}},0);return r}}
+
+ /* correções grátis: pedido à equipe ou edição, ligadas à conta */
+ window.cnrSendCorr=async o=>{try{const c=await db();if(!c)return false;const row={song_id:String(o.song||'').slice(0,60),titulo:String(o.title||'').slice(0,120),tipo:o.tipo==='pedido'?'pedido':'edicao',nota:String(o.nota||'').slice(0,500)||null,dados:o.data?clean(typeof o.data==='string'?JSON.parse(o.data):o.data):null};
+   if(o.cid&&UU.test(o.cid))row.cifra_id=o.cid;const {error}=await c.from('correcoes').insert(row);if(!error)admCorBtn();return !error}catch(e){return false}};
+ window.cnrSaveMine=async s=>{try{if(!s||!s.cid||!UU.test(s.cid))return false;if(s._sp)await s._sp;const c=await db();if(!c)return false;const dados=clean(s);
+   {const {data:cur,error:ce}=await c.from('cifras').select('dados').eq('id',s.cid).maybeSingle();if(ce)return false;delete dados.sp;delete dados.lev;if(cur&&cur.dados){const k=clean(cur.dados);if(k.sp)dados.sp=k.sp;if(k.lev)dados.lev=k.lev}}
+   const {data,error}=await c.from('cifras').update({titulo:dados.t,artista:dados.a||null,dados}).eq('id',s.cid).eq('status','pendente').select('id');if(!error&&data&&data.length){delete s.dirty;NK();return true}return false}catch(e){return false}};
+ window.cnrAdmSave=async s=>{try{if(!s||!s.cid||!UU.test(s.cid)||!(await isAdm()))return false;const c=await db();if(!c)return false;const d=clean(s);const {data,error}=await c.from('cifras').update({titulo:d.t,artista:d.a||null,dados:d}).eq('id',s.cid).select('id');if(!error&&data&&data.length){toast('Cifra salva na conta de quem pediu.');return true}toast('Não deu para salvar na cifra de quem pediu. Tente de novo.');return false}catch(e){return false}};
+ async function admCorBtn(){const box=$('vConta');if(!box)return;let b=$('admCor');if(!(await isAdm())){if(b)b.remove();return}
+   const c=await db();if(!c)return;const {count,error}=await c.from('correcoes').select('id',{count:'exact',head:true}).eq('status','pendente');if(error){if(b)b.remove();return}
+   if(!b){b=document.createElement('button');b.id='admCor';b.className='btn';b.style.cssText='width:100%;margin:4px 0';const a=$('admCif')||$('gLogin');a.parentNode.insertBefore(b,a.nextSibling);b.onclick=admCorList}
+   b.textContent='Correções pedidas'+(count?` (${count} nova${count>1?'s':''})`:'')}
+ async function admCorList(){const c=await db();if(!c)return;const {data,error}=await c.from('correcoes').select('id,user_id,song_id,titulo,cifra_id,tipo,nota,dados,criado_em').eq('status','pendente').order('criado_em');
+   if(error){toast('Não deu para abrir a lista agora.');return}
+   const cids=[...new Set(data.map(r=>r.cifra_id).filter(Boolean))];const CF={};if(cids.length){const {data:cf}=await c.from('cifras').select('id,titulo,artista,user_id,status').in('id',cids);(cf||[]).forEach(x=>CF[x.id]=x)}
+   const alvo=r=>{if(r.cifra_id){const x=CF[r.cifra_id];if(!x)return `<b>Cifra não encontrada</b>`;return `<b>${esc(x.titulo||'Sem título')}</b>${x.artista?` · ${esc(x.artista)}`:''}<br><small style="color:var(--mut)">Cifra enviada por usuário, ${x.status==='aprovada'?'já aprovada (todos veem)':'ainda pendente'}${x.user_id!==r.user_id?'. <b style="color:#c0392b">É de outra pessoa</b>':''}</small>`}
+     const sg=songs.find(y=>y.id===r.song_id);return `<b>${esc(sg?sg.t:(r.song_id||''))}</b>${sg&&sg.a?` · ${esc(sg.a)}`:''}<br><small style="color:var(--mut)">Cifra do catálogo</small>`};
+   const nomeDif=r=>{const x=r.cifra_id?CF[r.cifra_id]:songs.find(y=>y.id===r.song_id);const real=x?(x.titulo||x.t||''):'';return r.titulo&&real&&r.titulo!==real?`<br><small style="color:var(--mut)">Nome escrito por quem pediu: “${esc(r.titulo)}”</small>`:''};
+   dlg(`<h4>Correções pedidas</h4>${data.length?`<div style="max-height:55vh;overflow:auto">${data.map(r=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><small style="color:var(--mut)">Vai mudar:</small><br>${alvo(r)}${nomeDif(r)}<br><small style="color:var(--mut)">${r.tipo==='pedido'?'Pedido à equipe':'Corrigida pela pessoa'} · ${new Date(r.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small>${r.nota?`<div style="margin-top:6px">“${esc(r.nota)}”</div>`:''}<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-cv="${r.id}">Ver</button><button class="btn" data-cn="${r.id}">Recusar</button><button class="btn pri" data-co="${r.id}">${r.dados?'Aprovar':'Resolvida'}</button></div></div>`).join('')}</div>`:'<p style="color:var(--mut)">Nenhuma correção esperando.</p>'}<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" id="dC">Fechar</button></div>`,()=>{
+     $('dC').onclick=closeDlg;const find=id=>data.find(x=>x.id===id);
+     const set=async(r,st)=>{let msg='';if(st==='aprovada'&&r.dados){const d=clean(r.dados);if(r.cifra_id){{const {data:cur}=await c.from('cifras').select('dados').eq('id',r.cifra_id).maybeSingle();delete d.sp;delete d.lev;if(cur&&cur.dados){const k=clean(cur.dados);if(k.sp)d.sp=k.sp;if(k.lev)d.lev=k.lev}}const {error:e2}=await c.from('cifras').update({titulo:d.t,artista:d.a||null,dados:d}).eq('id',r.cifra_id);if(e2){toast('Não deu para aplicar na cifra. Tente de novo.');return}const s=songs.find(x=>x.cid===r.cifra_id);if(s)Object.assign(s,d);msg='Correção aprovada e aplicada na cifra.'}
+       else{const s=songs.find(x=>x.id===r.song_id);if(s){Object.assign(s,d);try{const E=edLoad();E[s.id]=d;localStorage.setItem(ED_KEY,JSON.stringify(E))}catch(e){}}msg='Correção aprovada. Ela já aparece neste aparelho. Para entrar no app de todos, peça a atualização da cifra.'}}
+       const {error}=await c.from('correcoes').update({status:st,avaliado_em:new Date().toISOString()}).eq('id',r.id);toast(error?'Não deu para salvar. Tente de novo.':(msg||(st==='aprovada'?'Marcada como resolvida.':'Correção recusada.')));admCorList();admCorBtn()};
+     $('dlgin').querySelectorAll('[data-co]').forEach(b=>b.onclick=()=>set(find(b.dataset.co),'aprovada'));$('dlgin').querySelectorAll('[data-cn]').forEach(b=>b.onclick=()=>set(find(b.dataset.cn),'recusada'));
+     $('dlgin').querySelectorAll('[data-cv]').forEach(b=>b.onclick=async()=>{const r=find(b.dataset.cv);let i=-1;if(r.cifra_id){const {data:cf,error:ce}=await c.from('cifras').select('id,dados,status').eq('id',r.cifra_id).maybeSingle();if(ce||!cf){toast('Não achei a cifra de quem pediu.');return}songs.forEach((y,k)=>{if(y.cid===r.cifra_id&&y.admEdit)i=k});const x={...clean(cf.dados),id:'a'+cf.id.slice(0,8),cid:cf.id,cst:cf.status,g:'Correção pedida',rasc:1,tmp:1,admEdit:1};if(i<0){songs.push(x);i=songs.length-1}else Object.assign(songs[i],x)}else i=songs.findIndex(y=>y.id===r.song_id);if(i<0){toast('Essa música não está neste aparelho.');return}closeDlg();openSong(i);if(r.tipo==='pedido'&&r.cifra_id)toast('Toque em Editar cifra, corrija e depois marque como resolvida.');if(r.dados){try{CORR={id:songs[i].id,before:snap(songs[i]),preview:1};Object.assign(songs[i],clean(r.dados));render();toast('Mostrando a cifra com a correção. Ela ainda não foi aprovada.')}catch(e){}}})})}
+ window.addEventListener('cnr-user',()=>{setTimeout(admCorBtn,500)});
+ let _lpc=Date.now();window.cnrPullCifras=()=>{_lpc=Date.now();return pullCifras()};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me()&&Date.now()-_lpc>30000)window.cnrPullCifras()});
  const _show3=show;show=function(v){const r=_show3.apply(this,arguments);if(v==='conta')admBtn();return r};
  function purge(){try{localStorage.removeItem('cnr_job')}catch(e){}for(let i=songs.length-1;i>=0;i--)if(songs[i].cid)songs.splice(i,1);PL=PL.filter(p=>!UU.test(p.id));gone=[];known=new Set();ADMV=null;try{localStorage.setItem(PL_GONE,'[]');localStorage.setItem('cc-pl2',JSON.stringify(PL))}catch(e){}NK();renderPls();lists()}
  let lastU=null;window.addEventListener('cnr-user',e=>{const u=e.detail;const own=localStorage.getItem('cnr_owner');if(!u){if(own){purge();localStorage.removeItem('cnr_owner')}lastU=null;return}if(own&&own!==u.id)purge();try{localStorage.setItem('cnr_owner',u.id)}catch(_){}if(lastU===u.id)return;lastU=u.id;pull().then(openShared);pullCifras()});
@@ -2742,6 +2800,16 @@ window.cnrNameCifra=function(s){const go=()=>{window.cnrRenameCifra&&window.cnrR
   $('nmT').value=s.t||'';$('nmA').value=s.a||'';
   $('nmX').onclick=()=>{const a=$('nmT').value;$('nmT').value=$('nmA').value;$('nmA').value=a};
   $('nmOk').onclick=()=>{if(done)return;done=true;s.t=($('nmT').value||'').trim().slice(0,80)||s.t||'Sem título';s.a=($('nmA').value||'').trim().slice(0,80);closeDlg();try{localStorage.setItem('cnr_new',JSON.stringify(songs.filter(x=>x.mine)))}catch(e){}try{const b=document.querySelector('#draft .upok b');if(b)b.textContent=s.t;}catch(e){}try{lists();const i=songs.indexOf(s);if(i===cur)render()}catch(e){}go()}})}catch(e){}};
+/* pedir correção grátis à equipe (músicas enviadas pela pessoa) */
+$('edAsk').onclick=()=>{const s=songs[cur];if(!s)return;let sent=false;edOpen(`<h3>Pedir correção grátis</h3><p class="hint">Conte o que está errado. A nossa equipe confere e corrige. É grátis.</p><label>O que está errado?<textarea id="askN" maxlength="500" placeholder="Ex.: no refrão o acorde certo é Am, não C"></textarea></label><button class="lbtn" id="askGo">Enviar pedido</button><button class="btn2" id="askX">Cancelar</button>`);
+ $('askX').onclick=edClose;$('askGo').onclick=async()=>{if(sent)return;const n=$('askN').value.trim();if(!n){toast('Escreva o que está errado.');return}sent=true;$('askGo').disabled=true;const ok=window.cnrSendCorr?await window.cnrSendCorr({song:s.id,title:s.t,cid:s.cid||null,tipo:'pedido',nota:n}):false;if(ok){edClose();toast('Pedido enviado. A equipe vai conferir.')}else{sent=false;$('askGo').disabled=false;toast('Não deu para enviar agora. Confira se você entrou na conta e tente de novo.')}}};
+/* edição de cifra já aprovada: oferecer enviar como correção */
+{const _eb=$('edBtn').onclick;$('edBtn').onclick=function(){const s=songs[cur];window._edStart=s?snap(s):null;return _eb.apply(this,arguments)};
+ window.cnrOfferCorr=(s,old)=>{if(window.cnrWasSent&&window.cnrWasSent(s))return;if(!$('ed').classList.contains('hide'))return setTimeout(()=>window.cnrOfferCorr(s,old),1500);let sent=false;edOpen(`<h3>${old?'Uma edição sua ficou só neste aparelho':'Sua edição ficou só neste aparelho'}</h3><p class="hint">${old?`Você mudou “${esc(s.t||'')}” neste aparelho, mas ela já foi aprovada e aparece para todos do jeito antigo. `:'Essa cifra já foi aprovada e aparece para todos. '}Quer enviar sua mudança para a equipe conferir? É grátis.</p><button class="lbtn" id="apGo">Enviar como correção</button><button class="btn2" id="apNo">Deixar só neste aparelho</button>`);
+   $('apNo').onclick=()=>{window.cnrKeepLocal&&window.cnrKeepLocal(s.cid);edClose()};$('apGo').onclick=async()=>{if(sent)return;sent=true;$('apGo').disabled=true;const ok=window.cnrSendCorr?await window.cnrSendCorr({song:s.id,title:s.t,cid:s.cid||null,tipo:'edicao',nota:'Edição feita por quem enviou a cifra',data:snap(s)}):false;if(ok){window.cnrMarkSent&&window.cnrMarkSent(s);edClose();toast('Correção enviada. A equipe vai conferir.')}else{sent=false;$('apGo').disabled=false;toast('Não deu para enviar agora. Tente de novo.')}}};
+ const _ed=$('edDone').onclick;$('edDone').onclick=function(){const s=songs[cur];const chg=!CORR&&s&&s.mine&&s.cst==='aprovada'&&window._edStart&&window._edStart!==snap(s);const r=_ed.apply(this,arguments);
+  if(chg)window.cnrOfferCorr(s,false);
+  return r}}
 show("home");render();show("home");/* link direto para uma música: ?m=<id> (também aceita #m=<id>) */
 (function(){const fold=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
  function want(){let m=null;try{m=new URLSearchParams(location.search).get('m')||new URLSearchParams(location.hash.slice(1)).get('m')}catch(e){}return m?fold(m):null}
